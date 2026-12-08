@@ -4,10 +4,14 @@ Todos reciben la estimacion LS en los tonos del LTF (vector de longitud N, tonos
 la estimacion en esos mismos tonos. Coste: ver src/cost.py (misma estructura de calculo).
 
 Supuestos (declarados):
-  - Varianza de ruido conocida (genie) donde hace falta (LMMSE, Wiener). Estimarla es una extension.
+  - Varianza de ruido: conocida (genie) o estimada con noise_var_diff2 (un solo LTF). Con sigma^2 estimada,
+    los coeficientes se toman de una tabla precomputada por punto de SNR (CoeffTable), como en cost.py.
   - Estadistica del canal para el diseno:
       'ideal'  -> PDP verdadero del modelo (cota: LMMSE ideal).
-      'robust' -> PDP uniforme en [0, tau_max] con tau_max = GI (Edfors et al. 1998), sin conocer el modelo.
+      'robust' -> PDP uniforme en [tau_min, tau_max], tau_max = GI (Edfors et al. 1998), sin conocer el modelo.
+                  tau_min = -50 ns (una muestra a 20 MHz) por defecto: el camino principal esta en tau = 0 y su
+                  respuesta discreta (sinc) tiene energia en retardos negativos; con tau_min = 0 la sigma^2
+                  verdadera da peor NMSE que una sobreestimada y se pierden 1.4-2 dB (docs/LEVEL2.md).
   - Hueco DC (tonos -1,0,1 nulos): LMMSE usa las posiciones reales; Wiener FIR, DCT y DCT por bloques tratan
     los 242 tonos como contiguos (SUPUESTO; con sigma_tau = 15 ns la fase gira ~0.01 rad por tono).
   - Truncacion DFT: sin tratamiento de bordes ni del hueco DC (fuga por tonos nulos); ventana de L taps
@@ -23,12 +27,13 @@ from .channel import pdp
 
 
 # --------------------------------------------------------------------------- estadistica para diseno
-def design_pdp(kind: str, model: str = "B", tau_max: float = 0.8e-6, n: int = 64):
+def design_pdp(kind: str, model: str = "B", tau_max: float = 0.8e-6, n: int = 64,
+               tau_min: float = -50e-9):
     """(retardos s, potencias) para disenar LMMSE/Wiener."""
     if kind == "ideal":
         return pdp(model)
     if kind == "robust":
-        d = (np.arange(n) + 0.5) * tau_max / n
+        d = tau_min + (np.arange(n) + 0.5) * (tau_max - tau_min) / n
         return d, np.full(n, 1.0 / n)
     raise ValueError(kind)
 
@@ -130,13 +135,15 @@ def dct_full(H_ls: np.ndarray, L: int) -> np.ndarray:
     return idct(c, type=2, norm="ortho")
 
 
-def dct_blocks(H_ls: np.ndarray, B: int = 8, L: int = 2) -> np.ndarray:
+def dct_blocks(H_ls: np.ndarray, B: int = 8, L: int = 2, n_blocks: int | None = None) -> np.ndarray:
     """DCT por bloques de B tonos solapados (interpretacion PROPIA de Diallo 2013, VERIFICAR):
     n_bloques = ceil(N/B)+1 (como cost.n_dct_blocks), inicios equiespaciados (redondeados) entre 0 y N-B;
     en cada bloque DCT-II de B puntos, conservar L coeficientes, IDCT; los tonos cubiertos por varios
     bloques se promedian."""
     N = H_ls.size
-    nb = int(np.ceil(N / B)) + 1
+    nb = n_blocks or int(np.ceil(N / B)) + 1
+    if nb < int(np.ceil(N / B)):
+        raise ValueError("bloques insuficientes para cubrir N tonos")
     starts = np.round(np.linspace(0, N - B, nb)).astype(int)
     acc = np.zeros(N, complex)
     cnt = np.zeros(N)
@@ -146,6 +153,32 @@ def dct_blocks(H_ls: np.ndarray, B: int = 8, L: int = 2) -> np.ndarray:
         acc[s:s + B] += idct(c, type=2, norm="ortho")
         cnt[s:s + B] += 1
     return acc / cnt
+
+
+# --------------------------------------------------------------------------- sigma^2 estimada
+def noise_var_diff2(H_ls: np.ndarray, tones: np.ndarray) -> float:
+    """sigma^2 a partir de un solo LTF: d_k = H_ls[k+1] - 2 H_ls[k] + H_ls[k-1] sobre ternas de tonos contiguos
+    (se salta el hueco DC); E|d|^2 = 6 sigma^2 + residuo del canal. TGax B a 20 MHz: residuo -81 dB (sin sesgo
+    practico hasta 50 dB); crece con la dispersion de retardo (modelos D/E: comprobar).
+    Coste: ~N sumas complejas x2 y N |.|^2 (2 mult. reales) por estimacion."""
+    tones = np.asarray(tones)
+    i = np.where(np.isin(tones - 1, tones) & np.isin(tones + 1, tones))[0]
+    d = H_ls[i + 1] - 2 * H_ls[i] + H_ls[i - 1]
+    return float(np.mean(np.abs(d) ** 2) / 6)
+
+
+class CoeffTable:
+    """Coeficientes precomputados en una rejilla de SNR de diseno (dB); select() toma el punto mas cercano
+    a la SNR estimada (en dB). factory(s2) -> coeficientes. Memoria = n_puntos x coeficientes."""
+
+    def __init__(self, factory, snr_grid_db, ref_noise_var_at_0db: float = 1.0):
+        self.grid = np.asarray(snr_grid_db, float)
+        self.ref = ref_noise_var_at_0db          # sigma^2 por tono a SNR = 0 dB (ver ofdm.ltf_noise_var)
+        self.coeffs = [factory(self.ref * 10 ** (-g / 10)) for g in self.grid]
+
+    def select(self, noise_var: float):
+        snr_db = 10 * np.log10(self.ref / noise_var)
+        return self.coeffs[int(np.argmin(np.abs(self.grid - snr_db)))]
 
 
 # --------------------------------------------------------------------------- utilidades

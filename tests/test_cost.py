@@ -33,3 +33,14 @@ def test_dct_full_same_convention_as_blocks(bw):
 def test_ls_eht_ltf_siso():
     assert C.ls_pm1(20).radds == 0                       # 1 EHT-LTF: sin promedio
     assert C.ls_pm1(20, n_ltf=2).radds == 2 * 242        # con 2 simbolos: N sumas complejas
+
+
+def test_dct_partial_L():
+    N = 242
+    c = C.dct_full(20, L=31)
+    assert c.rmults == 2 * (31 * N + N * 31)
+    assert C.dct_full(20, L=N).rmults == C.dct_full(20).rmults      # L=N: igual que completa
+
+
+def test_dct_blocks_n_blocks_cost():
+    assert C.dct_blocks(20, n_blocks=62).rmults == 62 * 17 * 2

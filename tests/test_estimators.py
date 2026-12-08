@@ -115,3 +115,41 @@ def test_lmmse_interpolates_2x():
     assert E.nmse(Hh, r.freq_response(K_, DF)) < 1e-4
     Hi = E.interpolate_linear(r.freq_response(k2, DF), k2, K_)
     assert E.nmse(Hi, r.freq_response(K_, DF)) < 1e-2
+
+
+@pytest.mark.parametrize("snr", [0.0, 20.0, 40.0])
+def test_noise_var_diff2_unbiased(snr):
+    H, Hls, s2 = _ls_draws(1000, snr, 50 + int(snr))
+    est = np.array([E.noise_var_diff2(r, K_) for r in Hls])
+    assert abs(10 * np.log10(np.mean(est) / s2)) < 0.05
+    assert np.std(10 * np.log10(est / s2)) < 0.6
+
+
+def test_noise_var_diff2_skips_dc_gap():
+    """Una discontinuidad entre los tonos -2 y 2 no debe contar (no son contiguos)."""
+    h = np.where(K_ < 0, 1.0, -1.0).astype(complex)
+    assert E.noise_var_diff2(h, K_) == 0
+
+
+def test_coeff_table_selects_nearest():
+    t = E.CoeffTable(lambda s2: s2, [0, 10, 20, 30], ref_noise_var_at_0db=2.0)
+    assert t.select(2.0 * 10 ** -1.2) == pytest.approx(2.0 * 10 ** -1.0)   # 12 dB -> 10 dB
+    assert t.select(2.0 * 10 ** -5) == pytest.approx(2.0 * 10 ** -3.0)     # 50 dB -> 30 dB
+
+
+def test_dct_blocks_n_blocks():
+    rng = np.random.default_rng(9)
+    h = rng.standard_normal(242) + 0j
+    np.testing.assert_allclose(E.dct_blocks(h, 8, 8, n_blocks=62), h, atol=1e-12)
+    with pytest.raises(ValueError):
+        E.dct_blocks(h, 8, 2, n_blocks=20)
+
+
+def test_robust_design_margin():
+    """Con tau_min = -50 ns, la sigma^2 verdadera es la mejor eleccion de diseno (como predice la teoria);
+    con tau_min = 0 no lo es (borde del PDP en el camino principal)."""
+    H, Hls, s2 = _ls_draws(1500, 10.0, 21)
+    f = lambda v, tmin: E.nmse(Hls @ E.lmmse_matrix(K_, DF, v, "robust", tau_min=tmin).T, H)
+    assert f(s2, -50e-9) <= f(s2 / 10, -50e-9) and f(s2, -50e-9) <= f(s2 / 100, -50e-9)
+    assert f(s2, 0.0) > f(s2 / 10, 0.0)
+    assert f(s2, -50e-9) < f(s2, 0.0)

@@ -1,0 +1,391 @@
+familia,parametro,valor,snr_db,nmse_db,rmults,radds,mem_words
+LS,-,0,10.0,-10.02,0,0,0
+LMMSE ideal,-,0,10.0,-28.07,234256,233772,58564
+LMMSE robusto,tau_max_us,0.4,10.0,-23.33,234256,233772,58564
+LMMSE robusto,tau_max_us,0.8,10.0,-21.08,234256,233772,58564
+LMMSE robusto,tau_max_us,1.6,10.0,-18.49,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,0,10.0,-19.67,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-25,10.0,-21.05,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-50,10.0,-21.08,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-100,10.0,-20.91,234256,233772,58564
+Wiener FIR,K,3,10.0,-14.78,2904,2420,3
+Wiener FIR,K,5,10.0,-16.53,4840,4356,5
+Wiener FIR,K,7,10.0,-17.24,6776,6292,7
+Wiener FIR,K,9,10.0,-17.31,8712,8228,9
+Wiener FIR,K,13,10.0,-16.92,12584,12100,13
+Wiener FIR,K,17,10.0,-17.01,16456,15972,17
+Wiener FIR,K,25,10.0,-17.16,24200,23716,25
+Wiener FIR,K,33,10.0,-16.79,31944,31460,33
+DFT,L (pre=L/4),8,10.0,-17.17,8224.0,12304.0,8
+DFT,L (pre=L/4),12,10.0,-17.8,8240.0,12312.0,12
+DFT,L (pre=L/4),16,10.0,-17.81,8256.0,12320.0,16
+DFT,L (pre=L/4),24,10.0,-17.56,8288.0,12336.0,24
+DFT,L (pre=L/4),32,10.0,-17.05,8320.0,12352.0,32
+DFT,L (pre=L/4),48,10.0,-16.11,8384.0,12384.0,48
+DFT,L (pre=L/4),64,10.0,-15.33,8448.0,12416.0,64
+DFT L=16,pre,0,10.0,-14.09,8256.0,12320.0,16
+DFT L=16,pre,1,10.0,-16.3,8256.0,12320.0,16
+DFT L=16,pre,2,10.0,-17.12,8256.0,12320.0,16
+DFT L=16,pre,4,10.0,-17.81,8256.0,12320.0,16
+DFT L=16,pre,6,10.0,-17.95,8256.0,12320.0,16
+DFT L=16,pre,8,10.0,-17.84,8256.0,12320.0,16
+DCT,L,8,10.0,-24.54,7744,7244,1936
+DCT,L,12,10.0,-23.0,11616,11108,2904
+DCT,L,16,10.0,-21.8,15488,14972,3872
+DCT,L,24,10.0,-20.07,23232,22700,5808
+DCT,L,31,10.0,-18.97,30008,29462,7502
+DCT,L,48,10.0,-17.07,46464,45884,11616
+DCT,L,64,10.0,-15.82,61952,61340,15488
+DCT,L,96,10.0,-14.05,92928,92252,23232
+DCT bloques B=8 solape min,L,1,10.0,-19.01,1088,2560,16
+DCT bloques B=8 solape 50%,L,1,10.0,-20.23,2108,4960,16
+DCT bloques B=8 solape min,L,2,10.0,-16.28,1088,2560,16
+DCT bloques B=8 solape 50%,L,2,10.0,-16.7,2108,4960,16
+DCT bloques B=8 solape min,L,3,10.0,-14.51,1088,2560,16
+DCT bloques B=8 solape 50%,L,3,10.0,-14.93,2108,4960,16
+DCT bloques B=8 solape min,L,4,10.0,-13.22,1088,2560,16
+DCT bloques B=8 solape 50%,L,4,10.0,-13.45,2108,4960,16
+DCT bloques B=4 solape min,L,1,10.0,-16.07,,,
+DCT bloques B=4 solape min,L,2,10.0,-13.1,,,
+DCT bloques B=4 solape min,L,4,10.0,-10.02,,,
+DCT bloques B=16 solape min,L,1,10.0,-21.43,,,
+DCT bloques B=16 solape min,L,2,10.0,-19.58,,,
+DCT bloques B=16 solape min,L,4,10.0,-16.46,,,
+LS,-,0,20.0,-20.02,0,0,0
+LMMSE ideal,-,0,20.0,-37.43,234256,233772,58564
+LMMSE robusto,tau_max_us,0.4,20.0,-32.94,234256,233772,58564
+LMMSE robusto,tau_max_us,0.8,20.0,-30.8,234256,233772,58564
+LMMSE robusto,tau_max_us,1.6,20.0,-28.32,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,0,20.0,-29.14,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-25,20.0,-30.77,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-50,20.0,-30.8,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-100,20.0,-30.63,234256,233772,58564
+Wiener FIR,K,3,20.0,-24.62,2904,2420,3
+Wiener FIR,K,5,20.0,-26.02,4840,4356,5
+Wiener FIR,K,7,20.0,-25.96,6776,6292,7
+Wiener FIR,K,9,20.0,-25.89,8712,8228,9
+Wiener FIR,K,13,20.0,-26.56,12584,12100,13
+Wiener FIR,K,17,20.0,-27.04,16456,15972,17
+Wiener FIR,K,25,20.0,-27.1,24200,23716,25
+Wiener FIR,K,33,20.0,-26.52,31944,31460,33
+DFT,L (pre=L/4),8,20.0,-17.83,8224.0,12304.0,8
+DFT,L (pre=L/4),12,20.0,-19.02,8240.0,12312.0,12
+DFT,L (pre=L/4),16,20.0,-19.54,8256.0,12320.0,16
+DFT,L (pre=L/4),24,20.0,-20.3,8288.0,12336.0,24
+DFT,L (pre=L/4),32,20.0,-20.57,8320.0,12352.0,32
+DFT,L (pre=L/4),48,20.0,-20.94,8384.0,12384.0,48
+DFT,L (pre=L/4),64,20.0,-21.36,8448.0,12416.0,64
+DFT L=16,pre,0,20.0,-14.74,8256.0,12320.0,16
+DFT L=16,pre,1,20.0,-17.44,8256.0,12320.0,16
+DFT L=16,pre,2,20.0,-18.55,8256.0,12320.0,16
+DFT L=16,pre,4,20.0,-19.54,8256.0,12320.0,16
+DFT L=16,pre,6,20.0,-19.75,8256.0,12320.0,16
+DFT L=16,pre,8,20.0,-19.59,8256.0,12320.0,16
+DCT,L,8,20.0,-32.54,7744,7244,1936
+DCT,L,12,20.0,-32.52,11616,11108,2904
+DCT,L,16,20.0,-31.63,15488,14972,3872
+DCT,L,24,20.0,-30.03,23232,22700,5808
+DCT,L,31,20.0,-28.95,30008,29462,7502
+DCT,L,48,20.0,-27.06,46464,45884,11616
+DCT,L,64,20.0,-25.82,61952,61340,15488
+DCT,L,96,20.0,-24.05,92928,92252,23232
+DCT bloques B=8 solape min,L,1,20.0,-27.8,1088,2560,16
+DCT bloques B=8 solape 50%,L,1,20.0,-29.72,2108,4960,16
+DCT bloques B=8 solape min,L,2,20.0,-26.27,1088,2560,16
+DCT bloques B=8 solape 50%,L,2,20.0,-26.69,2108,4960,16
+DCT bloques B=8 solape min,L,3,20.0,-24.51,1088,2560,16
+DCT bloques B=8 solape 50%,L,3,20.0,-24.93,2108,4960,16
+DCT bloques B=8 solape min,L,4,20.0,-23.22,1088,2560,16
+DCT bloques B=8 solape 50%,L,4,20.0,-23.45,2108,4960,16
+DCT bloques B=4 solape min,L,1,20.0,-25.88,,,
+DCT bloques B=4 solape min,L,2,20.0,-23.1,,,
+DCT bloques B=4 solape min,L,4,20.0,-20.02,,,
+DCT bloques B=16 solape min,L,1,20.0,-27.21,,,
+DCT bloques B=16 solape min,L,2,20.0,-29.5,,,
+DCT bloques B=16 solape min,L,4,20.0,-26.45,,,
+LS,-,0,30.0,-30.02,0,0,0
+LMMSE ideal,-,0,30.0,-46.89,234256,233772,58564
+LMMSE robusto,tau_max_us,0.4,30.0,-42.64,234256,233772,58564
+LMMSE robusto,tau_max_us,0.8,30.0,-40.56,234256,233772,58564
+LMMSE robusto,tau_max_us,1.6,30.0,-38.15,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,0,30.0,-38.52,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-25,30.0,-40.57,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-50,30.0,-40.56,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-100,30.0,-40.43,234256,233772,58564
+Wiener FIR,K,3,30.0,-34.26,2904,2420,3
+Wiener FIR,K,5,30.0,-34.25,4840,4356,5
+Wiener FIR,K,7,30.0,-34.69,6776,6292,7
+Wiener FIR,K,9,30.0,-35.49,8712,8228,9
+Wiener FIR,K,13,30.0,-36.53,12584,12100,13
+Wiener FIR,K,17,30.0,-36.97,16456,15972,17
+Wiener FIR,K,25,30.0,-36.62,24200,23716,25
+Wiener FIR,K,33,30.0,-36.3,31944,31460,33
+DFT,L (pre=L/4),8,30.0,-17.9,8224.0,12304.0,8
+DFT,L (pre=L/4),12,30.0,-19.16,8240.0,12312.0,12
+DFT,L (pre=L/4),16,30.0,-19.76,8256.0,12320.0,16
+DFT,L (pre=L/4),24,30.0,-20.7,8288.0,12336.0,24
+DFT,L (pre=L/4),32,30.0,-21.16,8320.0,12352.0,32
+DFT,L (pre=L/4),48,30.0,-21.94,8384.0,12384.0,48
+DFT,L (pre=L/4),64,30.0,-22.91,8448.0,12416.0,64
+DFT L=16,pre,0,30.0,-14.81,8256.0,12320.0,16
+DFT L=16,pre,1,30.0,-17.57,8256.0,12320.0,16
+DFT L=16,pre,2,30.0,-18.72,8256.0,12320.0,16
+DFT L=16,pre,4,30.0,-19.76,8256.0,12320.0,16
+DFT L=16,pre,6,30.0,-19.98,8256.0,12320.0,16
+DFT L=16,pre,8,30.0,-19.81,8256.0,12320.0,16
+DCT,L,8,30.0,-35.82,7744,7244,1936
+DCT,L,12,30.0,-39.4,11616,11108,2904
+DCT,L,16,30.0,-40.24,15488,14972,3872
+DCT,L,24,30.0,-39.64,23232,22700,5808
+DCT,L,31,30.0,-38.76,30008,29462,7502
+DCT,L,48,30.0,-37.01,46464,45884,11616
+DCT,L,64,30.0,-35.79,61952,61340,15488
+DCT,L,96,30.0,-34.04,92928,92252,23232
+DCT bloques B=8 solape min,L,1,30.0,-32.46,1088,2560,16
+DCT bloques B=8 solape 50%,L,1,30.0,-36.47,2108,4960,16
+DCT bloques B=8 solape min,L,2,30.0,-36.18,1088,2560,16
+DCT bloques B=8 solape 50%,L,2,30.0,-36.59,2108,4960,16
+DCT bloques B=8 solape min,L,3,30.0,-34.45,1088,2560,16
+DCT bloques B=8 solape 50%,L,3,30.0,-34.89,2108,4960,16
+DCT bloques B=8 solape min,L,4,30.0,-33.21,1088,2560,16
+DCT bloques B=8 solape 50%,L,4,30.0,-33.44,2108,4960,16
+DCT bloques B=4 solape min,L,1,30.0,-34.3,,,
+DCT bloques B=4 solape min,L,2,30.0,-33.1,,,
+DCT bloques B=4 solape min,L,4,30.0,-30.02,,,
+DCT bloques B=16 solape min,L,1,30.0,-28.62,,,
+DCT bloques B=16 solape min,L,2,30.0,-38.74,,,
+DCT bloques B=16 solape min,L,4,30.0,-36.35,,,
+LS,-,0,40.0,-40.02,0,0,0
+LMMSE ideal,-,0,40.0,-56.44,234256,233772,58564
+LMMSE robusto,tau_max_us,0.4,40.0,-52.4,234256,233772,58564
+LMMSE robusto,tau_max_us,0.8,40.0,-50.37,234256,233772,58564
+LMMSE robusto,tau_max_us,1.6,40.0,-47.97,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,0,40.0,-47.74,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-25,40.0,-50.42,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-50,40.0,-50.37,234256,233772,58564
+LMMSE robusto tau_max 0.8 us,tau_min_ns,-100,40.0,-50.26,234256,233772,58564
+Wiener FIR,K,3,40.0,-42.38,2904,2420,3
+Wiener FIR,K,5,40.0,-43.12,4840,4356,5
+Wiener FIR,K,7,40.0,-44.44,6776,6292,7
+Wiener FIR,K,9,40.0,-45.3,8712,8228,9
+Wiener FIR,K,13,40.0,-46.17,12584,12100,13
+Wiener FIR,K,17,40.0,-46.26,16456,15972,17
+Wiener FIR,K,25,40.0,-45.89,24200,23716,25
+Wiener FIR,K,33,40.0,-45.61,31944,31460,33
+DFT,L (pre=L/4),8,40.0,-17.91,8224.0,12304.0,8
+DFT,L (pre=L/4),12,40.0,-19.18,8240.0,12312.0,12
+DFT,L (pre=L/4),16,40.0,-19.78,8256.0,12320.0,16
+DFT,L (pre=L/4),24,40.0,-20.74,8288.0,12336.0,24
+DFT,L (pre=L/4),32,40.0,-21.22,8320.0,12352.0,32
+DFT,L (pre=L/4),48,40.0,-22.06,8384.0,12384.0,48
+DFT,L (pre=L/4),64,40.0,-23.1,8448.0,12416.0,64
+DFT L=16,pre,0,40.0,-14.82,8256.0,12320.0,16
+DFT L=16,pre,1,40.0,-17.59,8256.0,12320.0,16
+DFT L=16,pre,2,40.0,-18.74,8256.0,12320.0,16
+DFT L=16,pre,4,40.0,-19.78,8256.0,12320.0,16
+DFT L=16,pre,6,40.0,-20.01,8256.0,12320.0,16
+DFT L=16,pre,8,40.0,-19.83,8256.0,12320.0,16
+DCT,L,8,40.0,-36.34,7744,7244,1936
+DCT,L,12,40.0,-41.54,11616,11108,2904
+DCT,L,16,40.0,-44.5,15488,14972,3872
+DCT,L,24,40.0,-46.94,23232,22700,5808
+DCT,L,31,40.0,-47.23,30008,29462,7502
+DCT,L,48,40.0,-46.51,46464,45884,11616
+DCT,L,64,40.0,-45.54,61952,61340,15488
+DCT,L,96,40.0,-43.95,92928,92252,23232
+DCT bloques B=8 solape min,L,1,40.0,-33.39,1088,2560,16
+DCT bloques B=8 solape 50%,L,1,40.0,-38.5,2108,4960,16
+DCT bloques B=8 solape min,L,2,40.0,-45.33,1088,2560,16
+DCT bloques B=8 solape 50%,L,2,40.0,-45.74,2108,4960,16
+DCT bloques B=8 solape min,L,3,40.0,-43.88,1088,2560,16
+DCT bloques B=8 solape 50%,L,3,40.0,-44.48,2108,4960,16
+DCT bloques B=8 solape min,L,4,40.0,-43.17,1088,2560,16
+DCT bloques B=8 solape 50%,L,4,40.0,-43.37,2108,4960,16
+DCT bloques B=4 solape min,L,1,40.0,-38.22,,,
+DCT bloques B=4 solape min,L,2,40.0,-43.04,,,
+DCT bloques B=4 solape min,L,4,40.0,-40.02,,,
+DCT bloques B=16 solape min,L,1,40.0,-28.79,,,
+DCT bloques B=16 solape min,L,2,40.0,-44.6,,,
+DCT bloques B=16 solape min,L,4,40.0,-45.5,,,
+LMMSE robusto sigma2,genie,0,10.0,-21.08,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,10.0,-21.08,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,10.0,-21.08,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,10.0,-21.08,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,10.0,-20.93,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,10.0,-20.71,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,10.0,-20.51,234256,233772,58564
+LMMSE robusto sigma2,genie,0,12.5,-23.51,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,12.5,-23.5,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,12.5,-23.47,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,12.5,-23.46,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,12.5,-23.42,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,12.5,-23.21,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,12.5,-23.01,234256,233772,58564
+LMMSE robusto sigma2,genie,0,15.0,-25.94,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,15.0,-25.93,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,15.0,-25.94,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,15.0,-25.82,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,15.0,-25.9,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,15.0,-25.71,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,15.0,-25.51,234256,233772,58564
+LMMSE robusto sigma2,genie,0,17.5,-28.37,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,17.5,-28.37,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,17.5,-28.34,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,17.5,-28.36,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,17.5,-28.36,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,17.5,-28.2,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,17.5,-28.01,234256,233772,58564
+LMMSE robusto sigma2,genie,0,20.0,-30.8,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,20.0,-30.8,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,20.0,-30.8,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,20.0,-30.8,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,20.0,-30.8,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,20.0,-30.7,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,20.0,-30.51,234256,233772,58564
+LMMSE robusto sigma2,genie,0,22.5,-33.24,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,22.5,-33.24,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,22.5,-33.22,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,22.5,-33.2,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,22.5,-33.2,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,22.5,-33.18,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,22.5,-33.01,234256,233772,58564
+LMMSE robusto sigma2,genie,0,25.0,-35.67,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,25.0,-35.67,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,25.0,-35.67,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,25.0,-35.58,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,25.0,-35.52,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,25.0,-35.66,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,25.0,-35.51,234256,233772,58564
+LMMSE robusto sigma2,genie,0,27.5,-38.12,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,27.5,-38.11,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,27.5,-38.09,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,27.5,-38.13,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,27.5,-37.71,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,27.5,-38.13,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,27.5,-38.0,234256,233772,58564
+LMMSE robusto sigma2,genie,0,30.0,-40.56,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,30.0,-40.56,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,30.0,-40.56,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,30.0,-40.56,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,30.0,-39.72,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,30.0,-40.56,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,30.0,-40.5,234256,233772,58564
+LMMSE robusto sigma2,genie,0,32.5,-43.0,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,32.5,-43.0,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,32.5,-42.98,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,32.5,-42.94,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,32.5,-41.47,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,32.5,-42.94,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,32.5,-42.98,234256,233772,58564
+LMMSE robusto sigma2,genie,0,35.0,-45.46,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,35.0,-45.45,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,35.0,-45.46,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,35.0,-45.34,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,35.0,-42.88,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,35.0,-45.24,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,35.0,-45.46,234256,233772,58564
+LMMSE robusto sigma2,genie,0,37.5,-47.91,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,37.5,-47.91,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,37.5,-47.88,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,37.5,-47.93,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,37.5,-43.94,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,37.5,-47.41,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,37.5,-47.93,234256,233772,58564
+LMMSE robusto sigma2,genie,0,40.0,-50.37,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",1,40.0,-50.36,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",5,40.0,-50.37,234256,233772,58564
+LMMSE robusto sigma2,"estimada, paso tabla dB",10,40.0,-50.37,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",20,40.0,-44.68,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",30,40.0,-49.37,234256,233772,58564
+LMMSE robusto sigma2,"fija, SNR diseno dB",40,40.0,-50.37,234256,233772,58564
+Wiener FIR K=9 sigma2,genie,0,10.0,-17.31,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,10.0,-17.3,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,10.0,-17.31,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,10.0,-17.31,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,10.0,-17.04,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,10.0,-15.8,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,10.0,-15.54,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,12.5,-19.46,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,12.5,-19.46,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,12.5,-19.39,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,12.5,-19.18,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,12.5,-19.43,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,12.5,-18.29,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,12.5,-18.04,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,15.0,-21.57,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,15.0,-21.57,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,15.0,-21.57,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,15.0,-21.21,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,15.0,-21.73,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,15.0,-20.79,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,15.0,-20.54,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,17.5,-23.69,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,17.5,-23.69,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,17.5,-23.56,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,17.5,-23.91,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,17.5,-23.91,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,17.5,-23.28,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,17.5,-23.04,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,20.0,-25.89,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,20.0,-25.88,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,20.0,-25.89,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,20.0,-25.89,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,20.0,-25.89,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,20.0,-25.77,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,20.0,-25.53,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,22.5,-28.19,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,22.5,-28.18,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,22.5,-27.97,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,22.5,-27.59,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,22.5,-27.59,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,22.5,-28.24,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,22.5,-28.03,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,25.0,-30.58,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,25.0,-30.57,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,25.0,-30.58,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,25.0,-29.74,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,25.0,-28.96,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,25.0,-30.7,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,25.0,-30.53,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,27.5,-33.02,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,27.5,-33.02,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,27.5,-32.85,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,27.5,-33.12,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,27.5,-29.97,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,27.5,-33.12,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,27.5,-33.02,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,30.0,-35.49,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,30.0,-35.49,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,30.0,-35.49,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,30.0,-35.49,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,30.0,-30.67,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,30.0,-35.49,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,30.0,-35.51,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,32.5,-37.97,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,32.5,-37.97,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,32.5,-37.89,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,32.5,-37.77,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,32.5,-31.12,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,32.5,-37.77,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,32.5,-37.99,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,35.0,-40.44,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,35.0,-40.44,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,35.0,-40.44,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,35.0,-40.17,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,35.0,-31.39,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,35.0,-39.9,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,35.0,-40.46,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,37.5,-42.89,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,37.5,-42.88,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,37.5,-42.86,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,37.5,-42.9,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,37.5,-31.55,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,37.5,-41.82,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,37.5,-42.9,8712,8228,9
+Wiener FIR K=9 sigma2,genie,0,40.0,-45.3,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",1,40.0,-45.3,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",5,40.0,-45.3,8712,8228,9
+Wiener FIR K=9 sigma2,"estimada, paso tabla dB",10,40.0,-45.3,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",20,40.0,-31.65,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",30,40.0,-43.44,8712,8228,9
+Wiener FIR K=9 sigma2,"fija, SNR diseno dB",40,40.0,-45.3,8712,8228,9

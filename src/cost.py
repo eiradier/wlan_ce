@@ -77,21 +77,28 @@ def dct_transform_real(M):
     return M * M, M * (M - 1)
 
 
-def dct_full(bw, transforms=2, iq=2, N=None):
+def dct_full(bw, transforms=2, iq=2, N=None, L=None):
     """Estimador DCT clasico de tamano M=N: DCT + (truncacion) + IDCT directas.
     Misma convencion que dct_blocks: cifras por secuencia real (dct_transform_real), x2 por I/Q.
     SUPUESTO: IDCT completa (N^2) aunque se anulen coeficientes (cota superior; con L coef. seria N*L).
     VERIFICAR si las 3136/3080 de Diallo son por transformada (aqui) o por DCT+IDCT."""
     N = N or TONES[bw]
+    if L is not None:
+        # Solo L coeficientes: DCT directa de L salidas (L*N mult., L*(N-1) sumas) + IDCT desde L (N*L, N*(L-1)).
+        if transforms != 2:
+            raise ValueError("L solo tiene sentido con DCT + IDCT")
+        m, a = L * N + N * L, L * (N - 1) + N * (L - 1)
+        return Cost(f"DCT clasica L={L}", bw, N, 0, 0, L * N, f"DCT/IDCT parciales (L coef.) x {iq} (I/Q)",
+                    rmults_x=iq * m, radds_x=iq * a)
     m, a = dct_transform_real(N)
     return Cost("DCT clasica (M=N)", bw, N, 0, 0, N * N, f"{transforms} transf. x {iq} (I/Q), coef. reales",
                 rmults_x=transforms * iq * m, radds_x=transforms * iq * a)
 
-def dct_blocks(bw, B=8, mult_per_block=17, add_per_block=40, iq=2, N=None):
+def dct_blocks(bw, B=8, mult_per_block=17, add_per_block=40, iq=2, N=None, n_blocks=None):
     """DCT por bloques de 8 con 'Modified Lee' (Diallo 2013): 17 mult + 40 sumas por bloque (DCT+IDCT).
     Supuesto: n_bloques = ceil(N/B)+1 (Diallo usa 8 bloques solapados para 56 tonos); cifras para secuencia real, x2 por I/Q."""
     N = N or TONES[bw]
-    nb = n_dct_blocks(N, B)
+    nb = n_blocks or n_dct_blocks(N, B)
     return Cost(f"DCT bloques B={B} (Mod. Lee)", bw, N, 0, 0, 16, f"{nb} bloques; SUPUESTO de solape e I/Q x2",
                 rmults_x=nb * mult_per_block * iq, radds_x=nb * add_per_block * iq)
 
@@ -99,6 +106,13 @@ def dct_blocks(bw, B=8, mult_per_block=17, add_per_block=40, iq=2, N=None):
 def n_dct_blocks(N, B=8):
     """SUPUESTO: ceil(N/B)+1 bloques solapados (Diallo: 8 bloques para 56 tonos)."""
     return ceil(N / B) + 1
+
+def noise_var_diff2(bw):
+    """Estimacion de sigma^2 por segundas diferencias (un LTF): ~N ternas; 2 sumas complejas por terna
+    (el x2 es desplazamiento), |d|^2 = 2 mult. + 1 suma reales, acumulado N sumas; /6 precalculado (1 mult.)."""
+    N = TONES[bw]
+    return Cost("sigma^2 por 2as diferencias", bw, N, 0, 2 * N, 0, "aux. para LMMSE/Wiener con tabla por SNR",
+                rmults_x=2 * N + 1, radds_x=2 * N)
 
 CLASSICAL = [ls_pm1, ls_general, lmmse_full, wiener_fir, dft_trunc, dct_full, dct_blocks]
 

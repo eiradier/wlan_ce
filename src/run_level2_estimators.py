@@ -7,7 +7,9 @@ Convenciones (declaradas):
   - EVM: igualacion ZF con H_hat en los 234 tonos de datos; EVM RMS por paquete en dB y media de los dB
     entre paquetes (la media lineal la dominan los desvanecimientos profundos de paquete completo, porque
     TGax B es casi plano a 20 MHz). Se da la referencia con CSI perfecta.
-  - Varianza de ruido conocida (genie) para LMMSE y Wiener; coeficientes recalculados por punto de SNR.
+  - LMMSE robusto y Wiener: sigma^2 ESTIMADA por paquete (segundas diferencias, un LTF) y coeficientes de una
+    tabla precomputada cada 5 dB (0..40). Diseno robusto: PDP uniforme en [-50 ns, 0.8 us].
+  - LMMSE ideal: PDP y sigma^2 verdaderos (cota).
 """
 import csv, os, sys, time, warnings
 sys.path.insert(0, os.path.dirname(__file__))
@@ -30,19 +32,25 @@ pos_data = np.searchsorted(k, cfg.plan["data"])
 L_DCT = E.dct_default_L(NT, DF)      # 31
 
 
+S2_0 = ltf_noise_var(cfg, 0.0)
+GRID = np.arange(0, 41, 5)
+TAB_LMMSE = E.CoeffTable(lambda v: E.lmmse_matrix(k, DF, v, "robust"), GRID, S2_0)
+TAB_WIENER = E.CoeffTable(lambda v: E.wiener_fir_coeffs(9, DF, v, "robust"), GRID, S2_0)
+
+
 def estimators(s2):
+    """Cada estimador: f(h_ls, s2_hat) -> h_hat. s2 (verdadera) solo la usa el LMMSE ideal."""
     W = E.lmmse_matrix(k, DF, s2, "ideal")
-    Wr = E.lmmse_matrix(k, DF, s2, "robust")
-    w = E.wiener_fir_coeffs(9, DF, s2, "robust")
     return {
-        "LS": (lambda h: h, C.ls_pm1(20)),
-        "LMMSE ideal": (lambda h: W @ h, C.lmmse_full(20)),
-        "LMMSE robusto": (lambda h: Wr @ h, C.lmmse_full(20)),
-        "Wiener FIR K=9": (lambda h: E.wiener_fir(h, w), C.wiener_fir(20, K=9)),
-        "DFT L=16 (pre=4)": (lambda h: E.dft_truncation(h, k, 256, 16, 4), C.dft_trunc(20, L=16)),
-        "DFT L=32 (pre=4)": (lambda h: E.dft_truncation(h, k, 256, 32, 4), C.dft_trunc(20, L=32)),
-        f"DCT L={L_DCT}": (lambda h: E.dct_full(h, L_DCT), C.dct_full(20)),
-        "DCT bloques B=8 L=2": (lambda h: E.dct_blocks(h, 8, 2), C.dct_blocks(20)),
+        "LS": (lambda h, v: h, C.ls_pm1(20)),
+        "LMMSE ideal": (lambda h, v: W @ h, C.lmmse_full(20)),
+        "LMMSE robusto": (lambda h, v: TAB_LMMSE.select(v) @ h, C.lmmse_full(20)),
+        "Wiener FIR K=9": (lambda h, v: E.wiener_fir(h, TAB_WIENER.select(v)), C.wiener_fir(20, K=9)),
+        "DFT L=16 (pre=4)": (lambda h, v: E.dft_truncation(h, k, 256, 16, 4), C.dft_trunc(20, L=16)),
+        "DFT L=32 (pre=4)": (lambda h, v: E.dft_truncation(h, k, 256, 32, 4), C.dft_trunc(20, L=32)),
+        "DCT L=16": (lambda h, v: E.dct_full(h, 16), C.dct_full(20, L=16)),
+        f"DCT L={L_DCT}": (lambda h, v: E.dct_full(h, L_DCT), C.dct_full(20, L=L_DCT)),
+        "DCT bloques B=8 L=2": (lambda h, v: E.dct_blocks(h, 8, 2), C.dct_blocks(20)),
     }
 
 
@@ -64,9 +72,10 @@ def main():
             Yl, Yd = receive_packet(y, cfg, N_SYM)
             H = r.freq_response(k, DF)
             h_ls = E.ls(Yl, pk.ltf)
+            s2_hat = E.noise_var_diff2(h_ls, k)
             href[i] += np.sum(abs(H) ** 2)
             for n, (f, _) in est.items():
-                Hh = f(h_ls)
+                Hh = f(h_ls, s2_hat)
                 err[n][i] += np.sum(abs(Hh - H) ** 2)
                 evm[n][i] += evm_db(Yd[:, pos_data] / Hh[pos_data], d)
             evm["CSI perfecta"][i] += evm_db(Yd[:, pos_data] / H[pos_data], d)
@@ -90,7 +99,7 @@ def main():
         print(f"{n:<22}{costs[n].rmults:>13,.0f}" + "".join(f"{v:>7.1f}" for v in nmse[n]))
 
     fig, ax = plt.subplots(1, 3, figsize=(16, 4.8))
-    mk = dict(zip(names, "os^vDdPX"))
+    mk = dict(zip(names, "os^vDdP*X"))
     for n in names:
         ax[0].plot(SNRS, nmse[n], marker=mk[n], ms=4, label=n)
         ax[1].plot(SNRS, evm[n], marker=mk[n], ms=4, label=n)

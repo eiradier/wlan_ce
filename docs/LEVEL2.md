@@ -42,31 +42,57 @@ Configuración: TGax B NLOS, EHT-LTF 4x (1 símbolo), GI 0,8 µs, 1000 paquetes 
 |---|---|---|
 | LS | Y/X (X = ±1) | — |
 | LMMSE ideal | W = R(R+σ²I)⁻¹ con el PDP verdadero | cota inferior; σ² conocida |
-| LMMSE robusto | PDP uniforme en [0, GI] (Edfors 1998) | σ² conocida |
-| Wiener FIR K=9 | K coef. compartidos, diseño robusto | bordes de banda con LS (como cost.py); hueco DC ignorado |
-| Truncación DFT | IFFT 256 → L taps (4 precursores) → FFT | sin tratamiento de nulos |
-| DCT clásica | DCT-II de 242 tonos, L = ⌈2NΔf·GI⌉ = 31 coef. | hueco DC ignorado |
+| LMMSE robusto | PDP uniforme en [−50 ns, GI] (Edfors 1998 con margen, ver abajo) | σ² estimada, W de una tabla cada 5 dB |
+| Wiener FIR K=9 | K coef. compartidos, mismo diseño robusto | σ² estimada, tabla cada 5 dB; bordes de banda con LS (como cost.py); hueco DC ignorado |
+| Truncación DFT | IFFT 256 → L taps (L/4 precursores) → FFT | sin tratamiento de nulos |
+| DCT clásica | DCT-II de 242 tonos, L coef.; coste con DCT/IDCT parciales (4NL) | hueco DC ignorado |
 | DCT por bloques | B=8, ⌈N/8⌉+1 bloques solapados, L=2 coef./bloque, promedio en solapes | **interpretación propia de Diallo 2013, verificar** |
 
-NMSE (dB):
+σ² estimada (`noise_var_diff2`): segundas diferencias de LS entre tonos contiguos, E|d|² = 6σ² + residuo del canal. En TGax B el residuo es −81 dB: sin sesgo práctico hasta 50 dB y dispersión de 0,4 dB por paquete. Cuesta ≈ 2N mult. y 4N sumas reales (`cost.noise_var_diff2`). En D/E el residuo crece con la dispersión de retardo: hay que comprobarlo.
+
+NMSE (dB), cadena completa:
 
 | estimador | mult. reales | 0 dB | 10 dB | 20 dB | 30 dB | 40 dB |
 |---|---|---|---|---|---|---|
 | LS | 0 | 0,0 | −10,1 | −20,1 | −30,0 | −40,2 |
 | LMMSE ideal | 234 256 | −19,0 | −28,1 | −37,5 | −46,9 | −56,7 |
-| LMMSE robusto | 234 256 | −10,3 | −19,8 | −29,2 | −38,5 | −47,9 |
-| Wiener FIR K=9 | 8 712 | −8,1 | −16,8 | −24,8 | −35,0 | −45,4 |
+| LMMSE robusto (σ² est.) | 234 256 | −11,5 | −21,1 | −30,8 | −40,5 | −50,6 |
+| Wiener FIR K=9 (σ² est.) | 8 712 | −8,2 | −17,3 | −25,9 | −35,5 | −45,5 |
 | DFT L=16 (pre=4) | 8 256 | −11,4 | −17,9 | −19,6 | −19,7 | −19,8 |
 | DFT L=32 (pre=4) | 8 320 | −8,8 | −16,7 | −19,7 | −20,1 | −20,2 |
-| DCT L=31 | 234 256 | −8,9 | −19,0 | −29,0 | −38,7 | −47,4 |
+| DCT L=16 | 15 488 | −11,7 | −21,9 | −31,7 | −40,2 | −44,6 |
+| DCT L=31 | 30 008 | −8,9 | −19,0 | −29,0 | −38,7 | −47,4 |
 | DCT bloques B=8 L=2 | 1 088 | −6,2 | −16,3 | −26,3 | −36,2 | −45,5 |
 
-Validación (tests/test_estimators.py): sin truncar, cada estimador devuelve LS; LMMSE ideal simulado = tr(R − R(R+σ²I)⁻¹R)/tr(R) (±0,25 dB a 0/20/40 dB); MSE del Wiener FIR en tonos interiores = teórico (diseño ideal y robusto); ningún estimador mejora al LMMSE ideal; la interpolación LMMSE 2x → 242 tonos funciona.
+Validación (`tests/test_estimators.py`):
+- sin truncar ni filtrar, cada estimador devuelve LS;
+- el LMMSE ideal simulado coincide con tr(R − R(R+σ²I)⁻¹R)/tr(R) (±0,25 dB a 0, 20 y 40 dB);
+- el MSE del Wiener FIR en los tonos interiores coincide con el teórico (diseño ideal y robusto);
+- ningún estimador mejora al LMMSE ideal;
+- el estimador de σ² no tiene sesgo e ignora el hueco DC;
+- con el margen de −50 ns, la σ² verdadera es la mejor elección de diseño;
+- la interpolación LMMSE de LTF 2x a 242 tonos funciona.
+
+## Barridos (`python src/run_level2_sweeps.py`, ≈5 min → `outputs/level2_20mhz_sweeps.{csv,png}`)
+Evaluación en frecuencia (H_LS = H + Z, equivalente exacto a la cadena temporal), 2000 realizaciones de TGax B, σ² conocida salvo en la sección de σ².
+
+- **Diseño robusto: margen antes de τ=0.** Con el PDP uniforme en [0, 0,8 µs], a 10 dB la σ² verdadera daba peor NMSE (−19,7 dB) que diseñar para 20–40 dB (−20,9 dB). La causa es que el camino principal está en τ=0, en el borde del PDP de diseño, y su respuesta discreta (sinc) tiene energía en retardos negativos. Con τ_min = −25 a −50 ns el comportamiento vuelve a ser el teórico y se ganan 1,4–2 dB a coste cero (−50 ns es ahora el valor por defecto). τ_max = 0,4 µs da 2 dB más que 0,8 µs en TGax B, pero sería optimista con D/E.
+- **Wiener FIR K:** la mejora se satura hacia K ≈ 13–17 (a 30 dB: K=3 −34,3, K=9 −35,5, K=17 −37,0 dB). A partir de ahí no mejora, porque cada borde de banda deja (K−1)/2 tonos con LS ("bordes sin tratar").
+- **DFT:** el suelo baja despacio con L (−17,9 dB con L=8 → −23,1 dB con L=64, a 40 dB) a costa de más ruido a baja SNR; el coste apenas cambia (domina la FFT). Precursores con L=16: pre=0 → −14,8 dB, pre=4–6 → −19,8/−20,0 dB.
+- **DCT clásica: la L óptima depende de la SNR** (L≈8 a 10 dB, 16 a 30 dB, 24–31 a 40 dB). Con DCT/IDCT parciales (coste 4NL), L=12–16 está en la frontera de Pareto (−39,4/−40,2 dB a 30 dB con 11,6k/15,5k mult.).
+- **DCT por bloques B=8:** L=1 (media de 8 tonos) es la mejor por debajo de ~25 dB, pero tiene suelo en −33 dB; L=2 es la mejor a 30–40 dB. El solape del 50 % (62 bloques) mejora solo 0,4 dB y cuesta el doble. Con B=16 y L=2 se llega a −38,7 dB a 30 dB, pero el coste de Mod. Lee solo se conoce para B=8.
+- **Frontera de Pareto a 30 dB (σ² conocida):** LS (0) → DCT bloques B=8 L=2 (1 088 mult., −36,2) → solape 50 % (2 108, −36,6) → DCT L=12 (11 616, −39,4) → DCT L=16 (15 488, −40,2) → LMMSE ideal (234 256, −46,9). El LMMSE robusto (−40,6 dB) queda dominado por la DCT L=16, que cuesta 15 veces menos.
+
+### σ² estimada frente a conocida (SNR 10–40 dB en pasos de 2,5 dB, para incluir puntos a mitad de la tabla)
+| | paso de tabla 1 dB | 5 dB | 10 dB | SNR de diseño fija 30 dB | fija 20 dB |
+|---|---|---|---|---|---|
+| LMMSE robusto: pérdida máx. / media | 0,01 / 0,00 | 0,04 / 0,01 | 0,12 / 0,04 | 1,00 / 0,23 | 5,7 / 1,2 |
+| Wiener K=9: pérdida máx. / media | 0,01 / 0,00 | 0,22 / 0,05 | 0,84 / 0,17 | 1,86 / 0,57 | 13,7 / 3,9 |
+
+Conclusión: estimar σ² por segundas diferencias y usar una tabla de 9 puntos (cada 5 dB) cuesta ≤ 0,2 dB. La memoria se multiplica por 9 (9·N² palabras en el LMMSE; 81 en el Wiener K=9).
 
 Observaciones:
-- **Truncación DFT: suelo de ≈ −20 dB.** No es un fallo: con los 256 tonos (sin nulos) el suelo sigue en −19 dB. Se debe a la fuga de un canal cuyos retardos no son múltiplos de 1/Fs (rejilla TGax de 10 ns frente a muestras de 50 ns; van de Beek 1995, Edfors 1998), a la que se suma la de los tonos nulos. Conservar 4 precursores (mismo coste) baja el suelo de −13,5 a −18,7 dB; subir L a 32 apenas lo mejora. Con L=16 es peor que LS por encima de ~18 dB.
-- La DCT por bloques está en la frontera de Pareto: a 30 dB, −36,2 dB con 1 088 mult., frente a −35,0 dB del Wiener K=9 con 8 712.
-- La DCT clásica (L=31) rinde como el LMMSE robusto, con el mismo coste (N² con IDCT completa; cota superior, ver SPEC).
-- EVM: con 1 LTF las diferencias se reducen a ~1–3 dB (LS pierde ≈ 3 dB, porque el ruido de estimación se suma al de los datos). La DFT satura en ≈ −16 dB, inservible para MCS altos.
+- **Truncación DFT: suelo de ≈ −20 dB.** No es un fallo: con los 256 tonos (sin nulos) el suelo sigue en −19 dB. Es la fuga de un canal cuyos retardos no son múltiplos de 1/Fs (rejilla TGax de 10 ns frente a muestras de 50 ns; van de Beek 1995, Edfors 1998), más la de los tonos nulos.
+- EVM: con 1 LTF, LS pierde ≈ 3 dB respecto a la CSI perfecta y el resto 1–3 dB; la DFT satura en ≈ −16 dB.
 
-Pendiente: barridos (K del Wiener, L de DFT/DCT, L y solape de la DCT por bloques); σ² estimada en lugar de genie; LTF 2x; TGax D/E; PER (requiere LDPC y el mapeo QAM de la norma).
+Pendiente: L de la DCT (y de la DCT por bloques) elegida según la σ² estimada; bordes del Wiener con filtros propios; LTF 2x; TGax D/E (comprobar el sesgo del estimador de σ²); PER (requiere LDPC y el mapeo QAM de la norma).
