@@ -1,6 +1,6 @@
-"""Nivel 2, 20 MHz: NMSE y EVM de los estimadores clasicos en TGax B (NLOS), EHT-LTF 4x, GI 0.8 us.
+"""Nivel 2, 20 MHz: NMSE y EVM de los estimadores clasicos en TGax B/D/E (NLOS; variable MODEL), EHT-LTF 4x, GI 0.8 us.
 Cadena completa en el dominio del tiempo (ofdm + channel + AWGN). Coste de cada estimador: src/cost.py.
-Salidas: outputs/level2_20mhz_estimators.{csv,png}
+Salidas: outputs/level2_20mhz_estimators_{MODEL}.{csv,png} (MODEL=B|D|E)
 
 Convenciones (declaradas):
   - NMSE = sum |H_hat - H|^2 / sum |H|^2 sobre todos los paquetes y los 242 tonos.
@@ -22,6 +22,8 @@ from wlanbe import (EhtConfig, TGaxChannel, build_packet, receive_packet, add_aw
                     qam_mod, evm_db)
 from wlanbe import estimators as E
 
+MODEL = os.environ.get("MODEL", "B")   # TGax B, D o E
+
 N_PKT = int(os.environ.get("N_PKT", 1000))
 SNRS = np.arange(0, 41, 5)
 N_SYM, QAM = 4, 256
@@ -40,7 +42,7 @@ TAB_WIENER = E.CoeffTable(lambda v: E.wiener_fir_coeffs(9, DF, v, "robust"), GRI
 
 def estimators(s2):
     """Cada estimador: f(h_ls, s2_hat) -> h_hat. s2 (verdadera) solo la usa el LMMSE ideal."""
-    W = E.lmmse_matrix(k, DF, s2, "ideal")
+    W = E.lmmse_matrix(k, DF, s2, "ideal", model=MODEL)
     return {
         "LS": (lambda h, v: h, C.ls_pm1(20)),
         "LMMSE ideal": (lambda h, v: W @ h, C.lmmse_full(20)),
@@ -59,7 +61,7 @@ def estimators(s2):
 
 def main():
     rng = np.random.default_rng(2026)
-    ch = TGaxChannel("B")
+    ch = TGaxChannel(MODEL)
     names = list(estimators(1.0))
     err = {n: np.zeros(SNRS.size) for n in names}
     evm = {n: np.zeros(SNRS.size) for n in names + ["CSI perfecta"]}
@@ -88,7 +90,7 @@ def main():
     costs = {n: c for n, (_, c) in estimators(1.0).items()}
 
     out = os.path.join(os.path.dirname(__file__), "..", "outputs"); os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "level2_20mhz_estimators.csv"), "w", newline="") as fh:
+    with open(os.path.join(out, f"level2_20mhz_estimators_{MODEL}.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["estimador", "rmults", "radds", "mem_words"] + [f"NMSE_{s}dB" for s in SNRS]
                    + [f"EVM_{s}dB" for s in SNRS])
@@ -107,7 +109,7 @@ def main():
         ax[0].plot(SNRS, nmse[n], marker=mk[n], ms=4, label=n)
         ax[1].plot(SNRS, evm[n], marker=mk[n], ms=4, label=n)
     ax[1].plot(SNRS, evm["CSI perfecta"], "k--", label="CSI perfecta")
-    ax[0].set(xlabel="SNR por tono (dB)", ylabel="NMSE (dB)", title="NMSE, TGax B NLOS, 20 MHz, EHT-LTF 4x")
+    ax[0].set(xlabel="SNR por tono (dB)", ylabel="NMSE (dB)", title=f"NMSE, TGax {MODEL} NLOS, 20 MHz, EHT-LTF 4x")
     ax[1].set(xlabel="SNR por tono (dB)", ylabel="EVM (dB, media por paquete)", title=f"EVM ZF, {QAM}-QAM")
     for j, snr in ((2, 30),):
         i = int(np.where(SNRS == snr)[0][0])
@@ -120,7 +122,7 @@ def main():
                   title=f"NMSE vs coste a {snr} dB")
     for a in ax: a.grid(alpha=.3, which="both")
     ax[0].legend(fontsize=7); ax[1].legend(fontsize=7)
-    fig.tight_layout(); fig.savefig(os.path.join(out, "level2_20mhz_estimators.png"), dpi=150)
+    fig.tight_layout(); fig.savefig(os.path.join(out, f"level2_20mhz_estimators_{MODEL}.png"), dpi=150)
 
 
 if __name__ == "__main__":

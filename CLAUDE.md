@@ -7,7 +7,7 @@ Objetivo: artículo "survey + benchmark" para IEEE OJ-COMS. NO hacer nivel 3 (s�
 - `docs/SPEC.md`: diseño del benchmark (leer primero).
 - `docs/Survey_CE_WiFi_criterios_y_extraccion.xlsx`: criterios, tabla de extracción (36 trabajos), coste comparado, esquema, búsquedas, pendientes.
 - `src/cost.py`, `src/run_level1.py`: nivel 1 (coste analítico). Salidas en `outputs/`.
-- `src/wlanbe/`, `tests/`, `src/run_level2_validate.py`, `docs/LEVEL2.md`: nivel 2 (OFDM EHT SISO + TGax B, 20 MHz validado).
+- `src/wlanbe/`, `tests/`, `src/run_level2_*.py`, `docs/LEVEL2.md`: nivel 2 (OFDM EHT SISO + TGax B/D/E, 20 MHz validado; scripts con `MODEL=B|D|E`).
 
 ## Hallazgos que condicionan el trabajo
 - No existe un survey de CE en WiFi con perspectiva de coste (cercanos: Bray et al. Appl. Sci. 2026 [DL, OFDM general], Bai et al. Sensors 2026 [802.11p/bd]).
@@ -26,5 +26,6 @@ Objetivo: artículo "survey + benchmark" para IEEE OJ-COMS. NO hacer nivel 3 (s�
 Nivel 2: hecho OFDM + TGax B a 20 MHz, validado (ver docs/LEVEL2.md; pendientes: secuencia EHT-LTF real, pilotos, contraste con MATLAB).
 Estimadores clásicos a 20 MHz hechos y validados contra la teoría (docs/LEVEL2.md, `src/run_level2_estimators.py`).
 Barridos y σ² estimada hechos (`src/run_level2_sweeps.py`). L adaptativa de la DCT por SURE hecha (`src/run_level2_dct_adaptive.py`).
-Siguiente: LTF 2x, TGax D/E (comprobar sesgo de σ̂² y SURE con más dispersión de retardo); 80/320 MHz solo después.
+TGax D/E a 20 MHz hechos (tablas contrastadas con 3 implementaciones abiertas; documento IEEE no accesible desde la sesión: verificar). Resumen: `src/run_level2_summary.py`.
+Siguiente: LTF 2x; 80/320 MHz solo después.
 Trabajar directamente sobre `main` (sin ramas).

@@ -1,6 +1,6 @@
 """Nivel 2, 20 MHz: barridos de parametros de los estimadores clasicos y efecto de sigma^2 estimada.
-TGax B NLOS, EHT-LTF 4x (1 simbolo). Evaluacion en frecuencia: H_LS = H + Z, Z ~ CN(0, sigma^2), equivalente
-exacto a la cadena temporal (tests/test_link.py). Salidas: outputs/level2_20mhz_sweeps.{csv,png}
+TGax {B,D,E} NLOS (variable MODEL), EHT-LTF 4x (1 simbolo). Evaluacion en frecuencia: H_LS = H + Z, Z ~ CN(0, sigma^2), equivalente
+exacto a la cadena temporal (tests/test_link.py). Salidas: outputs/level2_20mhz_sweeps_{MODEL}.{csv,png} (MODEL=B|D|E)
 """
 import csv, os, sys, time, warnings
 sys.path.insert(0, os.path.dirname(__file__))
@@ -12,6 +12,8 @@ import cost as C
 from wlanbe import EhtConfig, TGaxChannel, ltf_noise_var
 from wlanbe import estimators as E
 
+MODEL = os.environ.get("MODEL", "B")   # TGax B, D o E
+
 N_REAL = int(os.environ.get("N_REAL", 2000))
 SNRS = [10.0, 20.0, 30.0, 40.0]
 cfg = EhtConfig()
@@ -19,7 +21,7 @@ k, DF, NT = cfg.ltf_tones, cfg.df, cfg.ltf_tones.size
 S2_0 = ltf_noise_var(cfg, 0.0)
 
 rng = np.random.default_rng(2027)
-ch = TGaxChannel("B")
+ch = TGaxChannel(MODEL)
 H = np.array([ch.realize(rng).freq_response(k, DF) for _ in range(N_REAL)])
 Zn = (rng.standard_normal(H.shape) + 1j * rng.standard_normal(H.shape)) / np.sqrt(2)   # ruido unitario
 P_H = np.sum(abs(H) ** 2)
@@ -50,7 +52,7 @@ t0 = time.time()
 for snr in SNRS:
     s2 = S2_0 * 10 ** (-snr / 10)
     add("LS", "-", 0, snr, nmse_db(lambda h: h, snr), C.ls_pm1(20))
-    add("LMMSE ideal", "-", 0, snr, nmse_db(Mat(E.lmmse_matrix(k, DF, s2, "ideal")), snr), C.lmmse_full(20))
+    add("LMMSE ideal", "-", 0, snr, nmse_db(Mat(E.lmmse_matrix(k, DF, s2, "ideal", model=MODEL)), snr), C.lmmse_full(20))
     for tm in (0.4, 0.8, 1.6):
         add("LMMSE robusto", "tau_max_us", tm, snr,
             nmse_db(Mat(E.lmmse_matrix(k, DF, s2, "robust", tau_max=tm * 1e-6)), snr), C.lmmse_full(20))
@@ -117,7 +119,7 @@ for name, fac, cst, apply in (
     print(f"sigma2 {name} ({time.time() - t0:.0f} s)")
 
 out = os.path.join(os.path.dirname(__file__), "..", "outputs"); os.makedirs(out, exist_ok=True)
-with open(os.path.join(out, "level2_20mhz_sweeps.csv"), "w", newline="") as fh:
+with open(os.path.join(out, f"level2_20mhz_sweeps_{MODEL}.csv"), "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
 
@@ -152,8 +154,12 @@ a.set(xlabel="SNR (dB)", ylabel="NMSE - NMSE(sigma^2 conocida) (dB)", title="Cos
 a.legend(fontsize=6)
 # Pareto a 30 dB
 a = ax[1, 2]
+# El LMMSE ideal (canal y sigma^2 verdaderos) es una cota, no un estimador realizable: va como referencia,
+# fuera de la frontera (si no, "domina" al LMMSE robusto, que tiene el mismo coste).
+ideal30 = [r["nmse_db"] for r in rows if r["familia"] == "LMMSE ideal" and r["snr_db"] == 30.0][0]
+a.axhline(ideal30, color="k", ls=":", lw=1, label="LMMSE ideal (cota)")
 pts = [r for r in rows if r["snr_db"] == 30.0 and r["rmults"] != "" and "sigma2" not in r["familia"]
-       and r["familia"] != "DFT L=16"]
+       and r["familia"] not in ("DFT L=16", "LMMSE ideal")]
 fams = sorted({r["familia"] for r in pts})
 for fam in fams:
     rr = [r for r in pts if r["familia"] == fam]
@@ -168,8 +174,8 @@ a.step([max(r["rmults"], 1) for r in front], [r["nmse_db"] for r in front], "k--
 a.set(xscale="log", xlabel="mult. reales por estimacion", ylabel="NMSE (dB)", title="Pareto a 30 dB (sigma^2 conocida)")
 a.legend(fontsize=6)
 for a in ax.flat: a.grid(alpha=.3, which="both")
-fig.tight_layout(); fig.savefig(os.path.join(out, "level2_20mhz_sweeps.png"), dpi=150)
+fig.tight_layout(); fig.savefig(os.path.join(out, f"level2_20mhz_sweeps_{MODEL}.png"), dpi=150)
 
-print("\nFrontera de Pareto a 30 dB:")
+print(f"\nFrontera de Pareto a 30 dB (estimadores realizables; LMMSE ideal = cota {ideal30:.1f} dB):")
 for r in front:
     print(f"  {r['familia']:<30} {r['parametro']}={r['valor']:<6} {r['rmults']:>9,} mult.  {r['nmse_db']:6.1f} dB")

@@ -1,13 +1,13 @@
-# Nivel 2 — capa física 802.11be SISO (estado: 20 MHz validado + estimadores clásicos)
+# Nivel 2 — capa física 802.11be SISO (estado: 20 MHz validado, TGax B/D/E, estimadores clásicos)
 
 Código: `src/wlanbe/` (`ofdm.py`, `channel.py`, `qam.py`). Tests: `python -m pytest`.
-Validación: `python src/run_level2_validate.py` → `outputs/level2_20mhz_validation.{png,csv}`.
+Validación: `MODEL=B python src/run_level2_validate.py` (B, D o E; por defecto B) → `outputs/level2_20mhz_validation_{B,D,E}.{csv,png}`.
 
 ## Qué hay
 - Plan de tonos EHT 20 MHz, RU242: ocupados −122..−2, 2..122; DC −1,0,1; guardas 6/5; pilotos ±22, ±48, ±90, ±116; 234 datos. **Verificar** la numeración de la tabla en 802.11be-2024.
 - EHT-LTF 4x (12,8 µs, GI 0,8/3,2) y 2x (6,4 µs, tonos pares, GI 0,8/1,6). 1x (HE) solo con `strict=False`. Las combinaciones LTF/GI de EHT están por **verificar** (36.3.12.10).
 - GI de datos 0,8/1,6/3,2 µs. Paquete reducido: n_ltf × EHT-LTF + datos.
-- Canal TGax B SISO (9 taps, rejilla de 10 ns, σ_τ = 15,6 ns frente a los 15 ns nominales), estático por paquete, NLOS Rayleigh o LOS con K en el primer tap.
+- Canal TGax B, D y E SISO (rejilla de 10 ns; σ_τ = 15,6 / 50,2 / 99,0 ns frente a 15 / 50 / 100 ns nominales), estático por paquete, NLOS Rayleigh o LOS con K en el primer tap (B 0 dB, D 3 dB, E 6 dB).
 - QAM Gray hasta 4096 con potencia unidad (solo para EVM; no es el mapeo bit a bit de 802.11).
 
 ## Decisiones y supuestos (marcados)
@@ -16,7 +16,12 @@ Validación: `python src/run_level2_validate.py` → `outputs/level2_20mhz_valid
 3. Sincronismo perfecto, sin CFO ni ruido de fase, sin campos pre-EHT.
 4. **PENDIENTE — secuencia EHT-LTF:** no he podido conseguir de una fuente abierta fiable la secuencia de la norma (HE-LTF 20 MHz, 802.11ax). Se usa una secuencia ±1 determinista de sustitución, que genera un aviso en cada uso. Para instalar la secuencia real basta con dejar `data/eht_ltf_20mhz_4x.npy` (y `_2x`): un vector ±1 en el orden de `ltf_tones()`. Con |X_k| = 1 no afecta a LS/LMMSE/NMSE; sí al PAPR.
 5. **PENDIENTE — pilotos:** valor fijo 1, sin secuencia Ψ ni polaridad. No influye con un canal estático y sin CFO.
-6. Canal: PDP de TGn 03/940r4 (los modelos B–F se reutilizan en TGax 14/0882). **Verificar** la tabla y la versión. La fase LOS es aleatoria por paquete (TGn la fija por geometría).
+6. Canal: PDP de TGn 03/940r4 (los modelos B–F se reutilizan en TGax 14/0882; **verificar** la versión de 14/0882). No se ha podido leer el documento IEEE desde esta sesión (mentor.ieee.org no es accesible). Las tablas se han contrastado con tres implementaciones abiertas independientes:
+   - D: idéntica en el modelo de referencia 802.11n del File Exchange de MathWorks (`tgn_model.m`, archivado en Sable/mcbench-benchmarks) y en `tap_tgn.m` (snowztail).
+   - E: `channel_tgn_e.m` (snowztail).
+   - B, D y E: la suma de clusters coincide con las potencias totales por tap de una tercera fuente (`spatialCorrelation.m`, en repositorios académicos) con un error ≤ 0,03 dB (B) y ≤ 0,1 dB (D, E; redondeo a un decimal). Los retardos coinciden en todas.
+   - Los factores K (B 0 dB, D 3 dB, E 6 dB) coinciden con QuaDRiGa (`get_channels_ieee_indoor`, Fraunhofer HHI).
+   La fase LOS es aleatoria por paquete (TGn la fija por geometría).
 
 ## Resultados de validación (semilla 2026)
 | comprobación | valor | referencia |
@@ -31,12 +36,23 @@ Tests adicionales: ida y vuelta sin ruido para todas las combinaciones LTF/GI; P
 
 ## Pendiente antes de 80/320 MHz
 - Contrastar con MATLAB WLAN Toolbox cuando esté disponible (`wlanTGaxChannel` modelo B a 20 MHz: σ_τ, correlación en frecuencia; `wlanEHTOFDMInfo`: índices de tonos).
-- Secuencias EHT-LTF reales; modelos D/E.
+- Secuencias EHT-LTF reales.
 - Para > 40 MHz: resolución de taps TGac/TGax y rejilla de sobremuestreo (a 320 MHz, U = 5 da 0,625 ns).
 
+## Validación del canal D/E
+| comprobación | B | D | E |
+|---|---|---|---|
+| σ_τ (ns) / nominal | 15,65 / 15 | 50,16 / 50 | 98,98 / 100 |
+| E\|H\|² | 1,002 | 1,001 | 1,009 |
+| max \|R_emp − R_teo\| (5000 realizaciones) | 0,012 | 0,008 | 0,011 |
+| max \|Y − HX\| sin ruido (GI 0,8 µs) | 9e-16 | 1e-15 | 2e-15 |
+| error de SNR por tono (máx., datos/LTF 4x/LTF 2x) | < 0,1 dB | < 0,1 dB | < 0,1 dB |
+
+En E el retardo máximo (730 ns) cabe en el GI de 0,8 µs, así que no hay ISI (lo comprueba un test).
+
 ## Estimadores clásicos a 20 MHz (`src/wlanbe/estimators.py`)
-Ejecutar: `python src/run_level2_estimators.py` (≈45 s; `N_PKT=100` para una prueba rápida) → `outputs/level2_20mhz_estimators.{csv,png}`.
-Configuración: TGax B NLOS, EHT-LTF 4x (1 símbolo), GI 0,8 µs, 1000 paquetes por punto, cadena completa en el dominio del tiempo.
+Ejecutar: `python src/run_level2_estimators.py` (≈45 s; `N_PKT=100` para una prueba rápida) → `outputs/level2_20mhz_estimators_{B,D,E}.{csv,png}`.
+Configuración: TGax B NLOS (tablas de esta sección; D/E en la sección «Comparación entre modelos»), EHT-LTF 4x (1 símbolo), GI 0,8 µs, 1000 paquetes por punto, cadena completa en el dominio del tiempo. `MODEL=D python src/run_level2_estimators.py` para otro modelo.
 
 | estimador | implementación | supuestos |
 |---|---|---|
@@ -48,7 +64,7 @@ Configuración: TGax B NLOS, EHT-LTF 4x (1 símbolo), GI 0,8 µs, 1000 paquetes 
 | DCT clásica | DCT-II de 242 tonos, L coef.; coste con DCT/IDCT parciales (4NL) | hueco DC ignorado |
 | DCT por bloques | B=8, ⌈N/8⌉+1 bloques solapados, L=2 coef./bloque, promedio en solapes | **interpretación propia de Diallo 2013, verificar** |
 
-σ² estimada (`noise_var_diff2`): segundas diferencias de LS entre tonos contiguos, E|d|² = 6σ² + residuo del canal. En TGax B el residuo es −81 dB: sin sesgo práctico hasta 50 dB y dispersión de 0,4 dB por paquete. Cuesta ≈ 2N mult. y 4N sumas reales (`cost.noise_var_diff2`). En D/E el residuo crece con la dispersión de retardo: hay que comprobarlo.
+σ² estimada (`noise_var_diff2`): segundas diferencias de LS entre tonos contiguos, E|d|² = 6σ² + residuo del canal. Residuo del canal: −81 dB en B, −59 dB en D y −47 dB en E. Sesgo resultante a 40 dB: 0, +0,05 y +0,78 dB (a 50 dB, en E, +4,7 dB); un test lo contrasta con la simulación. Dispersión de 0,4 dB por paquete. Cuesta ≈ 2N mult. y 4N sumas reales (`cost.noise_var_diff2`).
 
 NMSE (dB), cadena completa:
 
@@ -75,7 +91,7 @@ Validación (`tests/test_estimators.py`):
 - con el margen de −50 ns, la σ² verdadera es la mejor elección de diseño;
 - la interpolación LMMSE de LTF 2x a 242 tonos funciona.
 
-## Barridos (`python src/run_level2_sweeps.py`, ≈5 min → `outputs/level2_20mhz_sweeps.{csv,png}`)
+## Barridos (`python src/run_level2_sweeps.py`, ≈5 min → `outputs/level2_20mhz_sweeps_{B,D,E}.{csv,png}`)
 Evaluación en frecuencia (H_LS = H + Z, equivalente exacto a la cadena temporal), 2000 realizaciones de TGax B, σ² conocida salvo en la sección de σ².
 
 - **Diseño robusto: margen antes de τ=0.** Con el PDP uniforme en [0, 0,8 µs], a 10 dB la σ² verdadera daba peor NMSE (−19,7 dB) que diseñar para 20–40 dB (−20,9 dB). La causa es que el camino principal está en τ=0, en el borde del PDP de diseño, y su respuesta discreta (sinc) tiene energía en retardos negativos. Con τ_min = −25 a −50 ns el comportamiento vuelve a ser el teórico y se ganan 1,4–2 dB a coste cero (−50 ns es ahora el valor por defecto). τ_max = 0,4 µs da 2 dB más que 0,8 µs en TGax B, pero sería optimista con D/E.
@@ -97,7 +113,7 @@ Observaciones:
 - **Truncación DFT: suelo de ≈ −20 dB.** No es un fallo: con los 256 tonos (sin nulos) el suelo sigue en −19 dB. Es la fuga de un canal cuyos retardos no son múltiplos de 1/Fs (rejilla TGax de 10 ns frente a muestras de 50 ns; van de Beek 1995, Edfors 1998), más la de los tonos nulos.
 - EVM: con 1 LTF, LS pierde ≈ 3 dB respecto a la CSI perfecta y el resto 1–3 dB; la DFT satura en ≈ −16 dB.
 
-## L adaptativa de la DCT (`python src/run_level2_dct_adaptive.py`, ≈30 s → `outputs/level2_20mhz_dct_adaptive.{csv,png}`)
+## L adaptativa de la DCT (`python src/run_level2_dct_adaptive.py`, ≈30 s → `outputs/level2_20mhz_dct_adaptive_{B,D,E}.{csv,png}`)
 Los barridos muestran que la L óptima depende de la SNR. El estimador DCT con L coeficientes es una proyección P_L, así que su error medio tiene forma cerrada: MSE(L) = tr(R) − Σ_{m<L} e_m + σ²L, con e_m = d_mᵀ R d_m. Compensa conservar el coeficiente m si e_m > σ² (`dct_coeff_energy`, `dct_best_L`; para la DCT por bloques, la fórmula general `linear_estimator_nmse`). Ambas fórmulas reproducen el NMSE simulado (±0,25 dB, tests).
 
 Reglas comparadas (σ² estimada en todas):
@@ -128,3 +144,32 @@ Conclusiones:
 - Elegir L con una estadística robusta "sin modelo" no funciona para la DCT. La elección tiene que salir de los datos (SURE) o de una calibración con modelos de canal (pendiente con D/E: calibrar con uno y evaluar con otro).
 
 Pendiente: bordes del Wiener con filtros propios; LTF 2x; TGax D/E (comprobar el sesgo del estimador de σ²); PER (requiere LDPC y el mapeo QAM de la norma).
+
+## Comparación entre modelos TGax B/D/E (`python src/run_level2_summary.py` → `outputs/level2_20mhz_summary.{csv,png}`)
+Requiere haber ejecutado antes `run_level2_estimators.py` y `run_level2_dct_adaptive.py` con MODEL=B, D y E. Usa la cadena completa con σ² estimada, más las variantes SURE con L_max=32/64 (evaluadas en frecuencia, que es equivalente). La frontera de Pareto incluye solo estimadores realizables; el LMMSE ideal es la cota (* = en la frontera).
+
+NMSE (dB) a 30 dB:
+
+| estimador | mult. reales (peor caso) | B | D | E |
+|---|---|---|---|---|
+| LS | 0 | −30,0* | −30,1* | −30,0* |
+| DCT bloques B=8 L=2 | 1 088 | −36,2* | −35,0* | −30,6* |
+| DCT bloques SURE | 1 280 | −36,2* | −34,9 | −32,6* |
+| DFT L=16 (pre=4) | 8 256 | −19,7 | −20,0 | −19,3 |
+| Wiener FIR K=9 (σ̂²) | 8 712 | −35,5 | −35,4* | −34,8* |
+| DCT L=16 | 15 488 | −40,2* | −32,8 | −17,5 |
+| DCT SURE L_max=16 | 15 520 | −40,1 | −32,8 | −17,5 |
+| DCT L=31 | 30 008 | −38,7 | −37,2* | −33,2 |
+| DCT SURE L_max=32 | 31 040 | −39,9 | −37,0 | −33,5 |
+| DCT SURE L_max=64 | 62 080 | −39,9 | −37,0 | −34,9* |
+| LMMSE robusto (σ̂²) | 234 256 | −40,5* | −40,6* | −40,6* |
+| LMMSE ideal (cota) | 234 256 | −46,9 | −43,4 | −41,9 |
+
+Conclusiones:
+- **El orden depende del canal. Ajustar un estimador barato con un solo modelo es peligroso.** La DCT con L=16 es la mejor opción de coste medio en B (−40,2 dB), pero en E cae a −17,5 dB, *peor que LS*. La causa es que L tiene que cubrir la dispersión de retardo: L ≈ 2NΔf·τ, que con τ = GI = 0,8 µs da 31. SURE no lo arregla si L_max es demasiado pequeño: en E hace falta L_max ≈ 64 (62k mult.) para acercarse a la tabla oráculo.
+- **El LMMSE robusto es el único insensible al modelo** (−40,6 dB en B, D y E, con σ² estimada), y su distancia a la cota baja de 6,4 dB (B) a 1,3 dB (E). Cuesta 234k mult. y 9·N² palabras de memoria con la tabla por SNR. Con τ_max = 0,4 µs mejora en B y D (−42,6 dB), pero no en E, porque τ_max tiene que cubrir el GI.
+- **La DCT por bloques (≈1,1–1,3k mult.) está en la frontera en los tres modelos.** En E, SURE le da +2 dB (elige L=3).
+- **El Wiener FIR K=9 entra en la frontera en D y E** y apenas depende del modelo (−34,8 a −35,5 dB).
+- **La truncación DFT no sirve en ningún modelo** (suelo de ≈ −20 dB).
+- Barridos en D/E (`run_level2_sweeps.py`): la frontera de σ² conocida a 30 dB es D: bloques → Wiener K=13/17 → DCT L=24/31 → LMMSE robusto; E: bloques L=3–4 → Wiener K=3…13 → LMMSE robusto. Estimar σ² cuesta como mucho 0,16 dB (D) y 0,10 dB (E) con una tabla cada 5 dB.
+- La tabla SNR→L con estadística robusta sigue siendo inútil en D y E. SURE con L_max=64 queda a 0–1,2 dB de la tabla oráculo en los tres modelos.

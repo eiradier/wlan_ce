@@ -11,9 +11,38 @@ def test_pdp_model_b():
     assert abs(rms_delay_spread(d, p) * 1e9 - 15.0) < 1.0
 
 
+@pytest.mark.parametrize("model,n,dmax,rms", [("D", 18, 390, 50.0), ("E", 18, 730, 100.0)])
+def test_pdp_models_d_e(model, n, dmax, rms):
+    d, p = pdp(model)
+    assert d.size == n and abs(d.max() * 1e9 - dmax) < 1e-6 and abs(p.sum() - 1) < 1e-12
+    assert np.allclose((d * 1e9) % 10, 0)                              # rejilla de 10 ns
+    assert abs(rms_delay_spread(d, p) * 1e9 - rms) / rms < 0.03          # 50.2 / 99.0 ns
+
+
+@pytest.mark.parametrize("model", ["D", "E"])
+def test_tap_power_and_freq_corr_d_e(model):
+    cfg = EhtConfig()
+    ch = TGaxChannel(model)
+    rng = np.random.default_rng(7)
+    rs = [ch.realize(rng) for _ in range(8000)]
+    G = np.array([r.gains for r in rs])
+    np.testing.assert_allclose(np.mean(abs(G) ** 2, 0), ch.powers, rtol=0.08, atol=2e-3)
+    k = cfg.plan["occupied"]
+    H = np.array([r.freq_response(k, cfg.df) for r in rs])
+    for L in (1, 4, 16, 64):
+        emp = np.mean(H[:, L:] * H[:, :-L].conj())
+        th = freq_correlation(model, np.array([L * cfg.df]))[0]
+        assert abs(emp - th) < 0.03, (model, L, emp, th)
+
+
+@pytest.mark.parametrize("model,k_db", [("D", 3.0), ("E", 6.0)])
+def test_default_k_factor(model, k_db):
+    assert TGaxChannel(model, los=True).k_db == k_db
+
+
 def test_models_pending():
     with pytest.raises(NotImplementedError):
-        pdp("D")
+        pdp("F")
     with pytest.raises(NotImplementedError):
         TGaxChannel("B", bw_mhz=80)
 

@@ -26,6 +26,16 @@ def test_noiseless_y_equals_hx(cfg):
     np.testing.assert_allclose(Yd, r.freq_response(cfg.plan["occupied"], df) * pk.data, atol=1e-12)
 
 
+@pytest.mark.parametrize("model", ["D", "E"])
+def test_noiseless_y_equals_hx_d_e(model):
+    """Modelo E: 730 ns < GI 0.8 us -> sin ISI; Y = H X exacto tambien en D/E."""
+    cfg = EhtConfig()
+    rng = np.random.default_rng(3)
+    r = TGaxChannel(model).realize(rng)
+    pk, Yl, Yd = _run(cfg, r, 3, rng)
+    np.testing.assert_allclose(Yd, r.freq_response(cfg.plan["occupied"], cfg.df) * pk.data, atol=1e-12)
+
+
 def test_isi_when_delay_exceeds_gi():
     """Control negativo: un eco a 1.0 us (> GI 0.8 us) rompe Y = H X."""
     cfg = EhtConfig()

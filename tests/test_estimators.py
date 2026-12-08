@@ -198,3 +198,15 @@ def test_dct_blocks_sure_choice():
         H, Hls, s2 = _ls_draws(200, snr, 600 + int(snr))
         Ls = [E.dct_blocks_sure_L(h, E.noise_var_diff2(h, K_), 8, (1, 2, 3)) for h in Hls]
         assert np.mean(np.array(Ls) == L) > 0.9, (snr, np.bincount(Ls))
+
+
+@pytest.mark.parametrize("model,snr", [("D", 40.0), ("E", 40.0), ("E", 20.0)])
+def test_noise_var_diff2_bias_matches_theory(model, snr):
+    """Sesgo de sigma^2 por la curvatura del canal: E|d|^2/6 = s2 + (6 - 8 Re r1 + 2 Re r2)/6.
+    E a 40 dB: +0.78 dB (D: +0.05 dB)."""
+    from wlanbe import freq_correlation
+    H, Hls, s2 = _ls_draws(2000, snr, 700 + int(snr), model=model)
+    r1, r2 = freq_correlation(model, np.array([DF, 2 * DF]))
+    th = 10 * np.log10(1 + (6 - 8 * r1.real + 2 * r2.real) / 6 / s2)
+    sim = 10 * np.log10(np.mean([E.noise_var_diff2(h, K_) for h in Hls]) / s2)
+    assert abs(sim - th) < 0.1, (sim, th)

@@ -1,12 +1,12 @@
 """Nivel 2, 20 MHz: L adaptativa para la DCT clasica y la DCT por bloques, con sigma^2 estimada.
-TGax B NLOS, EHT-LTF 4x. Evaluacion en frecuencia (H_LS = H + Z, equivalente exacto a la cadena temporal).
+TGax {B,D,E} NLOS (variable MODEL), EHT-LTF 4x. Evaluacion en frecuencia (H_LS = H + Z, equivalente exacto a la cadena temporal).
 Reglas comparadas:
   - tabla SNR -> L con estadistica ROBUSTA (PDP uniforme [-50 ns, 0.8 us]); sin conocer el canal.
-  - tabla SNR -> L ORACULO (PDP verdadero de TGax B): cota, usa el canal de prueba.
+  - tabla SNR -> L ORACULO (PDP verdadero del modelo): cota, usa el canal de prueba.
   - SURE por paquete (solo DCT clasica): L a partir de los propios coeficientes y de sigma^2 estimada.
   - L fija (referencia).
 Tablas cada 5 dB (0..40), seleccion por la sigma^2 estimada (segundas diferencias).
-Salidas: outputs/level2_20mhz_dct_adaptive.{csv,png}
+Salidas: outputs/level2_20mhz_dct_adaptive_{MODEL}.{csv,png} (MODEL=B|D|E)
 """
 import csv, os, sys, time, warnings
 sys.path.insert(0, os.path.dirname(__file__))
@@ -17,6 +17,8 @@ import matplotlib.pyplot as plt
 import cost as C
 from wlanbe import EhtConfig, TGaxChannel, ltf_noise_var
 from wlanbe import estimators as E
+
+MODEL = os.environ.get("MODEL", "B")   # TGax B, D o E
 
 N_REAL = int(os.environ.get("N_REAL", 2000))
 SNRS = np.arange(0.0, 40.01, 2.5)
@@ -33,16 +35,16 @@ k, DF, NT = cfg.ltf_tones, cfg.df, cfg.ltf_tones.size
 S2_0 = ltf_noise_var(cfg, 0.0)
 
 rng = np.random.default_rng(2028)
-ch = TGaxChannel("B")
+ch = TGaxChannel(MODEL)
 H = np.array([ch.realize(rng).freq_response(k, DF) for _ in range(N_REAL)])
 Zn = (rng.standard_normal(H.shape) + 1j * rng.standard_normal(H.shape)) / np.sqrt(2)
 P_H = np.sum(abs(H) ** 2)
 
 # tablas SNR -> L (offline)
-e_rob, e_ora = E.dct_coeff_energy(k, DF, "robust"), E.dct_coeff_energy(k, DF, "ideal")
+e_rob, e_ora = E.dct_coeff_energy(k, DF, "robust"), E.dct_coeff_energy(k, DF, "ideal", model=MODEL)
 tab_dct = {name: E.CoeffTable(lambda v, e=e: E.dct_best_L(e, v), GRID, S2_0) for name, e in
            (("robusta", e_rob), ("oraculo", e_ora))}
-tab_blk = {name: E.CoeffTable(lambda v, kd=kd: E.dct_blocks_best_L(k, DF, v, kind=kd), GRID, S2_0)
+tab_blk = {name: E.CoeffTable(lambda v, kd=kd: E.dct_blocks_best_L(k, DF, v, kind=kd, **({'model': MODEL} if kd == 'ideal' else {})), GRID, S2_0)
            for name, kd in (("robusta", "robust"), ("oraculo", "ideal"))}
 for name in tab_dct:
     print(f"tabla DCT {name}:    ", dict(zip(GRID.tolist(), tab_dct[name].coeffs)))
@@ -96,12 +98,12 @@ for snr in SNRS:
             C.dct_blocks(20).rmults)
     # referencias
     add("LS", "-", snr, 10 * np.log10(np.sum(abs(Hls - H) ** 2) / P_H), [0], 0)
-    W = E.lmmse_matrix(k, DF, S2_0 * 10 ** (-snr / 10), "ideal")
+    W = E.lmmse_matrix(k, DF, S2_0 * 10 ** (-snr / 10), "ideal", model=MODEL)
     add("LMMSE ideal", "-", snr, 10 * np.log10(np.sum(abs(Hls @ W.T - H) ** 2) / P_H), [0], C.lmmse_full(20).rmults)
     print(f"SNR {snr:4.1f} dB ({time.time() - t0:.0f} s)")
 
 out = os.path.join(os.path.dirname(__file__), "..", "outputs"); os.makedirs(out, exist_ok=True)
-with open(os.path.join(out, "level2_20mhz_dct_adaptive.csv"), "w", newline="") as fh:
+with open(os.path.join(out, f"level2_20mhz_dct_adaptive_{MODEL}.csv"), "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
 fig, ax = plt.subplots(1, 3, figsize=(16, 4.8))
@@ -123,7 +125,7 @@ for rule, st in (("tabla robusta", "o-"), ("tabla oraculo", "s-"), (f"SURE por p
     ax[2].plot(*series("DCT", rule, "L_medio"), st, ms=3, label=f"DCT {rule}")
 ax[2].set(xlabel="SNR (dB)", ylabel="L media", yscale="log", title="L elegida (media por paquete)")
 for a in ax: a.grid(alpha=.3, which="both"); a.legend(fontsize=6)
-fig.tight_layout(); fig.savefig(os.path.join(out, "level2_20mhz_dct_adaptive.png"), dpi=150)
+fig.tight_layout(); fig.savefig(os.path.join(out, f"level2_20mhz_dct_adaptive_{MODEL}.png"), dpi=150)
 
 print(f"\n{'regla':<44}" + "".join(f"{s:>7.0f}" for s in SNRS[::4]) + "   NMSE dB | L media")
 for est in ("DCT", "DCT bloques B=8", "LS", "LMMSE ideal"):

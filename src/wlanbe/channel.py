@@ -1,6 +1,6 @@
 """Nivel 2: canal TGax (SISO), estatico por paquete.
 
-Estado: modelo B a 20 MHz. D/E y anchos > 20 MHz pendientes.
+Estado: modelos B, D y E a 20 MHz. Anchos > 20 MHz pendientes.
 
 Fuente del perfil: TGn 802.11-03/940r4 (Erceg et al.), que TGax (802.11-14/0882) reutiliza para los
 modelos B-F. VERIFICAR tabla y version de 14/0882. Para 20 MHz la resolucion de taps es 10 ns
@@ -22,7 +22,12 @@ import numpy as np
 
 TAP_GRID_NS = 10.0
 
-# Clusters: (retardos ns, potencias dB). TGn 03/940r4, VERIFICAR.
+# Clusters: (retardos ns, potencias dB). TGn 03/940r4 (Erceg et al., Apendice C).
+# B: coincide (<= 0.03 dB) con los totales por tap de una fuente independiente (ver docs/LEVEL2.md).
+# D y E: transcritas de dos implementaciones abiertas independientes (D: modelo de referencia 802.11n del File
+# Exchange de MathWorks, tgn_model.m, y tap_tgn.m; E: channel_tgn_e.m) y contrastadas con los totales por tap
+# de una tercera (<= 0.1 dB, redondeo a 1 decimal). No se ha podido leer el documento IEEE desde esta sesion.
+# K (LOS, primer tap): B 0 dB, D 3 dB, E 6 dB.
 MODELS = {
     "B": dict(
         clusters=[
@@ -31,6 +36,32 @@ MODELS = {
         ],
         k_factor_db=0.0,          # LOS, primer tap
         rms_delay_spread_ns=15.0,  # valor nominal del documento (comprobacion)
+    ),
+    "D": dict(  # oficina tipica; 3 clusters, 18 taps
+        clusters=[
+            (np.array([0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 110, 140, 170, 200, 240, 290]),
+             [0, -0.9, -1.7, -2.6, -3.5, -4.3, -5.2, -6.1, -6.9, -7.8, -9, -11.1, -13.7, -16.3, -19.3, -23.2]),
+            (np.array([110, 140, 170, 200, 240, 290, 340]),
+             [-6.6, -9.5, -12.1, -14.7, -17.4, -21.9, -25.5]),
+            (np.array([240, 290, 340, 390]),
+             [-18.8, -23.2, -25.2, -26.7]),
+        ],
+        k_factor_db=3.0,
+        rms_delay_spread_ns=50.0,
+    ),
+    "E": dict(  # oficina grande; 4 clusters, 18 taps
+        clusters=[
+            (np.array([0, 10, 20, 30, 50, 80, 110, 140, 180, 230, 280, 330, 380, 430, 490]),
+             [-2.6, -3, -3.5, -3.9, -4.5, -5.6, -6.9, -8.2, -9.8, -11.7, -13.9, -16.1, -18.3, -20.5, -22.9]),
+            (np.array([50, 80, 110, 140, 180, 230, 280, 330, 380, 430, 490, 560]),
+             [-1.8, -3.2, -4.5, -5.8, -7.1, -9.9, -10.3, -14.3, -14.7, -18.7, -19.9, -22.4]),
+            (np.array([180, 230, 280, 330, 380, 430, 490]),
+             [-7.9, -9.6, -14.2, -13.8, -18.6, -18.1, -22.8]),
+            (np.array([490, 560, 640, 730]),
+             [-20.6, -20.5, -20.7, -24.6]),
+        ],
+        k_factor_db=6.0,
+        rms_delay_spread_ns=100.0,
     ),
 }
 
