@@ -1,4 +1,4 @@
-"""Nivel 2: estimadores de canal clasicos (SISO, 20 MHz, EHT-LTF 4x).
+"""Nivel 2: estimadores de canal clasicos (SISO, EHT-LTF 4x; 20, 80 y 320 MHz).
 
 Todos reciben la estimacion LS en los tonos del LTF (vector de longitud N, tonos `tones`) y devuelven
 la estimacion en esos mismos tonos. Coste: ver src/cost.py (misma estructura de calculo).
@@ -27,12 +27,16 @@ from .channel import pdp
 
 
 # --------------------------------------------------------------------------- estadistica para diseno
-def design_pdp(kind: str, model: str = "B", tau_max: float = 0.8e-6, n: int = 64,
-               tau_min: float = -50e-9):
-    """(retardos s, potencias) para disenar LMMSE/Wiener."""
+def design_pdp(kind: str, model: str = "B", tau_max: float = 0.8e-6, n: int | None = None,
+               tau_min: float = -50e-9, bw_mhz: int = 20):
+    """(retardos s, potencias) para disenar LMMSE/Wiener.
+    'robust': n retardos equiespaciados (por defecto 64 a 20 MHz, escalado con el ancho de banda). Con un peine
+    de paso delta la correlacion se repite cada 1/delta en frecuencia; escalar n mantiene 1/delta >> ancho de banda
+    (64 a 20 MHz: periodo 75 MHz; 1024 a 320 MHz: 1.2 GHz)."""
     if kind == "ideal":
-        return pdp(model)
+        return pdp(model, bw_mhz)
     if kind == "robust":
+        n = 64 * max(1, bw_mhz // 20) if n is None else n
         d = tau_min + (np.arange(n) + 0.5) * (tau_max - tau_min) / n
         return d, np.full(n, 1.0 / n)
     raise ValueError(kind)
@@ -41,8 +45,9 @@ def design_pdp(kind: str, model: str = "B", tau_max: float = 0.8e-6, n: int = 64
 def freq_cov(tones_a: np.ndarray, tones_b: np.ndarray, df: float, delays: np.ndarray,
              powers: np.ndarray) -> np.ndarray:
     """R_ab[i,j] = E[H(k_a_i) H*(k_b_j)] = sum_l p_l exp(-j2pi (k_a_i - k_b_j) df tau_l)."""
-    dk = np.subtract.outer(np.asarray(tones_a), np.asarray(tones_b)).astype(float)
-    return np.tensordot(np.exp(-2j * np.pi * dk[..., None] * df * delays), powers, axes=([2], [0]))
+    Ea = np.exp(-2j * np.pi * np.outer(np.asarray(tones_a, float) * df, delays))
+    Eb = np.exp(-2j * np.pi * np.outer(np.asarray(tones_b, float) * df, delays))
+    return (Ea * powers) @ Eb.conj().T
 
 
 # --------------------------------------------------------------------------- LS
@@ -62,12 +67,33 @@ def lmmse_matrix(tones: np.ndarray, df: float, noise_var: float, kind: str = "id
     return solve(Rhh + noise_var * np.eye(tones.size), Roh.conj().T, assume_a="her").conj().T
 
 
-def lmmse_theoretical_nmse(tones: np.ndarray, df: float, noise_var: float, model: str = "B") -> float:
+def lmmse_theoretical_nmse(tones: np.ndarray, df: float, noise_var: float, model: str = "B",
+                           bw_mhz: int = 20) -> float:
     """NMSE teorico del LMMSE ideal: tr(R - R (R + s2 I)^-1 R) / tr(R)."""
-    d, p = pdp(model)
+    d, p = pdp(model, bw_mhz)
     R = freq_cov(tones, tones, df, d, p)
     E = R - R @ solve(R + noise_var * np.eye(tones.size), R, assume_a="her")
     return float(np.real(np.trace(E)) / np.real(np.trace(R)))
+
+
+class LmmseEig:
+    """El mismo W = R (R + s2 I)^-1 que lmmse_matrix (tonos de entrada = salida), aplicado como
+    V diag(lam / (lam + s2)) V^H con R = V diag(lam) V^H. Solo cambia la implementacion de la simulacion:
+    a 320 MHz evita guardar una matriz de 3984^2 por punto de SNR. El coste contado sigue siendo el de la
+    matriz completa (cost.lmmse_full)."""
+
+    def __init__(self, tones: np.ndarray, df: float, kind: str = "ideal", **kw):
+        from scipy.linalg import eigh
+        d, p = design_pdp(kind, **kw)
+        lam, self.V = eigh(freq_cov(tones, tones, df, d, p), driver="evd")   # divide y venceras: 5x mas rapido
+        self.lam = np.clip(lam, 0.0, None)
+        self.Vh = self.V.conj().T
+
+    def gains(self, noise_var: float) -> np.ndarray:
+        return self.lam / (self.lam + noise_var)
+
+    def apply(self, H_ls: np.ndarray, gains: np.ndarray) -> np.ndarray:
+        return self.V @ (gains * (self.Vh @ H_ls))
 
 
 # --------------------------------------------------------------------------- Wiener FIR compartido
@@ -82,10 +108,11 @@ def wiener_fir_coeffs(K: int, df: float, noise_var: float, kind: str = "robust",
     return solve(R + noise_var * np.eye(K), r.conj(), assume_a="her").conj()
 
 
-def wiener_fir_theoretical_mse(w: np.ndarray, df: float, noise_var: float, model: str = "B") -> float:
+def wiener_fir_theoretical_mse(w: np.ndarray, df: float, noise_var: float, model: str = "B",
+                               bw_mhz: int = 20) -> float:
     """MSE del tono central con coeficientes w y canal verdadero `model` (tonos interiores)."""
     K = w.size
-    d, p = pdp(model)
+    d, p = pdp(model, bw_mhz)
     k = np.arange(K) - K // 2
     R = freq_cov(k, k, df, d, p)
     r = freq_cov(np.array([0]), k, df, d, p)[0]

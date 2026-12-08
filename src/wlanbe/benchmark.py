@@ -31,8 +31,13 @@ class EstimatorSet:
         self.k = cfg.ltf_tones
         self.df, self.nt, self.bw = cfg.df, self.k.size, cfg.bw_mhz
         s2_0 = ltf_noise_var(cfg, 0.0)
-        self.tab_lmmse = E.CoeffTable(lambda v: E.lmmse_matrix(self.k, self.df, v, "robust"), grid_db, s2_0)
-        self.tab_wiener = E.CoeffTable(lambda v: E.wiener_fir_coeffs(WIENER_K, self.df, v, "robust"), grid_db, s2_0)
+        # LMMSE por autodescomposicion (misma W que lmmse_matrix; ver estimators.LmmseEig): la tabla guarda
+        # las ganancias lam/(lam+s2) de cada punto de SNR en lugar de la matriz N x N.
+        self.eig_robust = E.LmmseEig(self.k, self.df, "robust", bw_mhz=self.bw)
+        self.eig_ideal = E.LmmseEig(self.k, self.df, "ideal", model=model, bw_mhz=self.bw)
+        self.tab_lmmse = E.CoeffTable(self.eig_robust.gains, grid_db, s2_0)
+        self.tab_wiener = E.CoeffTable(lambda v: E.wiener_fir_coeffs(WIENER_K, self.df, v, "robust", bw_mhz=self.bw),
+                                       grid_db, s2_0)
         bw_hz = self.bw * 1e6
         self.l_dft = int(round(GI_COVER_S * bw_hz))         # 16 a 20 MHz
         self.pre = int(round(PRE_S * bw_hz))                # 4 a 20 MHz
@@ -41,12 +46,12 @@ class EstimatorSet:
 
     def __call__(self, s2_true: float) -> dict:
         k, df, bw, nfft = self.k, self.df, self.bw, self.cfg.nfft
-        W = E.lmmse_matrix(k, df, s2_true, "ideal", model=self.model)
+        g_ideal, er, ei = self.eig_ideal.gains(s2_true), self.eig_robust, self.eig_ideal
         Ld, p, Lc, Lh = self.l_dft, self.pre, self.l_dct, self.l_dct_half
         return {
             "LS": (lambda h, v: h, C.ls_pm1(bw)),
-            "LMMSE ideal": (lambda h, v: W @ h, C.lmmse_full(bw)),
-            "LMMSE robusto": (lambda h, v: self.tab_lmmse.select(v) @ h, C.lmmse_full(bw)),
+            "LMMSE ideal": (lambda h, v: ei.apply(h, g_ideal), C.lmmse_full(bw)),
+            "LMMSE robusto": (lambda h, v: er.apply(h, self.tab_lmmse.select(v)), C.lmmse_full(bw)),
             f"Wiener FIR K={WIENER_K}": (lambda h, v: E.wiener_fir(h, self.tab_wiener.select(v)),
                                          C.wiener_fir(bw, K=WIENER_K)),
             f"DFT L={Ld} (pre={p})": (lambda h, v: E.dft_truncation(h, k, nfft, Ld, p), C.dft_trunc(bw, L=Ld)),

@@ -1,7 +1,7 @@
-"""Nivel 2, 20 MHz: resumen entre modelos TGax B/D/E (NLOS), EHT-LTF 4x.
-Lee outputs/level2_20mhz_estimators_{M}.csv (cadena completa, sigma^2 estimada).
+"""Nivel 2 (BW=20|80|320 MHz): resumen entre modelos TGax B/D/E (NLOS), EHT-LTF 4x.
+Lee outputs/level2_{BW}mhz_estimators_{M}.csv (cadena completa, sigma^2 estimada).
 Ejecutar antes run_level2_estimators.py con MODEL=B, D y E.
-Salidas: outputs/level2_20mhz_summary.{csv,png}
+Salidas: outputs/level2_{BW}mhz_summary.{csv,png}
 Frontera de Pareto solo con estimadores realizables; el LMMSE ideal (canal y sigma^2 verdaderos) es la cota.
 """
 import csv, os
@@ -9,13 +9,14 @@ import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+BW = int(os.environ.get("BW", 20))   # 20, 80 o 320 MHz
 OUT = os.path.join(os.path.dirname(__file__), "..", "outputs")
 MODELS, SNRS = ("B", "D", "E"), (20, 30)
 
 
 def load(m):
     pts = {}
-    with open(os.path.join(OUT, f"level2_20mhz_estimators_{m}.csv")) as fh:
+    with open(os.path.join(OUT, f"level2_{BW}mhz_estimators_{m}.csv")) as fh:
         for r in csv.DictReader(fh):
             if r["rmults"] == "":
                 continue
@@ -53,8 +54,8 @@ for i, snr in enumerate(SNRS):
             a.set_ylabel("NMSE (dB)")
         a.grid(alpha=.3, which="both")
 ax[1, 0].legend(fontsize=6, loc="lower left", ncol=2)
-fig.tight_layout(); fig.savefig(os.path.join(OUT, "level2_20mhz_summary.png"), dpi=150)
-with open(os.path.join(OUT, "level2_20mhz_summary.csv"), "w", newline="") as fh:
+fig.tight_layout(); fig.savefig(os.path.join(OUT, f"level2_{BW}mhz_summary.png"), dpi=150)
+with open(os.path.join(OUT, f"level2_{BW}mhz_summary.csv"), "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
 for snr in SNRS:

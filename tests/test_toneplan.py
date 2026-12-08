@@ -22,10 +22,11 @@ def test_ltf_tones(t, n):
 
 
 def test_other_bw_blocked():
+    """40 y 160 MHz no forman parte del benchmark."""
     with pytest.raises(NotImplementedError):
-        tone_plan(80)
+        tone_plan(160)
     with pytest.raises(NotImplementedError):
-        EhtConfig(bw_mhz=320)
+        EhtConfig(bw_mhz=40)
 
 
 def test_config_rules():

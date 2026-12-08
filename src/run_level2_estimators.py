@@ -1,10 +1,10 @@
-"""Nivel 2, 20 MHz: NMSE y EVM de los estimadores clasicos en TGax B/D/E (NLOS; variable MODEL), EHT-LTF 4x, GI 0.8 us.
+"""Nivel 2 (BW=20|80|320 MHz): NMSE y EVM de los estimadores clasicos en TGax B/D/E (NLOS; variable MODEL), EHT-LTF 4x, GI 0.8 us.
 Cadena completa en el dominio del tiempo (ofdm + channel + AWGN). Coste de cada estimador: src/cost.py.
-Salidas: outputs/level2_20mhz_estimators_{MODEL}.{csv,png} (MODEL=B|D|E)
+Salidas: outputs/level2_{BW}mhz_estimators_{MODEL}.{csv,png} (MODEL=B|D|E)
 
 Convenciones (declaradas):
-  - NMSE = sum |H_hat - H|^2 / sum |H|^2 sobre todos los paquetes y los 242 tonos.
-  - EVM: igualacion ZF con H_hat en los 234 tonos de datos; EVM RMS por paquete en dB y media de los dB
+  - NMSE = sum |H_hat - H|^2 / sum |H|^2 sobre todos los paquetes y los tonos del LTF (242/996/3984).
+  - EVM: igualacion ZF con H_hat en los tonos de datos (234/980/3920); EVM RMS por paquete en dB y media de los dB
     entre paquetes (la media lineal la dominan los desvanecimientos profundos de paquete completo, porque
     TGax B es casi plano a 20 MHz). Se da la referencia con CSI perfecta.
   - LMMSE robusto y Wiener: sigma^2 ESTIMADA por paquete (segundas diferencias, un LTF) y coeficientes de una
@@ -23,11 +23,12 @@ from wlanbe import estimators as E
 from wlanbe.benchmark import EstimatorSet
 
 MODEL = os.environ.get("MODEL", "B")   # TGax B, D o E
+BW = int(os.environ.get("BW", 20))   # 20, 80 o 320 MHz
 
-N_PKT = int(os.environ.get("N_PKT", 1000))
+N_PKT = int(os.environ.get("N_PKT", {20: 1000, 80: 500, 320: 200}[BW]))
 SNRS = np.arange(0, 41, 5)
 N_SYM, QAM = 4, 256
-cfg = EhtConfig(ltf_type=4, gi_us=0.8)
+cfg = EhtConfig(bw_mhz=BW, ltf_type=4, gi_us=0.8)
 k = cfg.ltf_tones                    # = tonos ocupados en 4x
 DF, NT = cfg.df, k.size
 pos_data = np.searchsorted(k, cfg.plan["data"])
@@ -36,7 +37,7 @@ estimators = EstimatorSet(cfg, MODEL)   # conjunto congelado (src/wlanbe/benchma
 
 def main():
     rng = np.random.default_rng(2026)
-    ch = TGaxChannel(MODEL)
+    ch = TGaxChannel(MODEL, bw_mhz=BW)
     names = list(estimators(1.0))
     err = {n: np.zeros(SNRS.size) for n in names}
     evm = {n: np.zeros(SNRS.size) for n in names + ["CSI perfecta"]}
@@ -65,7 +66,7 @@ def main():
     costs = {n: c for n, (_, c) in estimators(1.0).items()}
 
     out = os.path.join(os.path.dirname(__file__), "..", "outputs"); os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, f"level2_20mhz_estimators_{MODEL}.csv"), "w", newline="") as fh:
+    with open(os.path.join(out, f"level2_{BW}mhz_estimators_{MODEL}.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["estimador", "rmults", "radds", "mem_words"] + [f"NMSE_{s}dB" for s in SNRS]
                    + [f"EVM_{s}dB" for s in SNRS])
@@ -84,7 +85,7 @@ def main():
         ax[0].plot(SNRS, nmse[n], marker=mk[n], ms=4, label=n)
         ax[1].plot(SNRS, evm[n], marker=mk[n], ms=4, label=n)
     ax[1].plot(SNRS, evm["CSI perfecta"], "k--", label="CSI perfecta")
-    ax[0].set(xlabel="SNR por tono (dB)", ylabel="NMSE (dB)", title=f"NMSE, TGax {MODEL} NLOS, 20 MHz, EHT-LTF 4x")
+    ax[0].set(xlabel="SNR por tono (dB)", ylabel="NMSE (dB)", title=f"NMSE, TGax {MODEL} NLOS, {BW} MHz, EHT-LTF 4x")
     ax[1].set(xlabel="SNR por tono (dB)", ylabel="EVM (dB, media por paquete)", title=f"EVM ZF, {QAM}-QAM")
     for j, snr in ((2, 30),):
         i = int(np.where(SNRS == snr)[0][0])
@@ -97,7 +98,7 @@ def main():
                   title=f"NMSE vs coste a {snr} dB")
     for a in ax: a.grid(alpha=.3, which="both")
     ax[0].legend(fontsize=7); ax[1].legend(fontsize=7)
-    fig.tight_layout(); fig.savefig(os.path.join(out, f"level2_20mhz_estimators_{MODEL}.png"), dpi=150)
+    fig.tight_layout(); fig.savefig(os.path.join(out, f"level2_{BW}mhz_estimators_{MODEL}.png"), dpi=150)
 
 
 if __name__ == "__main__":

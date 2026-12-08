@@ -1,7 +1,7 @@
 """Nivel 2: capa OFDM de 802.11be (EHT), SISO.
 
-Estado: SOLO 20 MHz implementado y validado (RU de 242 tonos). 80/160/320 MHz se activan
-cuando el 20 MHz este validado (ver docs/LEVEL2.md).
+Estado: 20, 80 y 320 MHz (RU de todo el canal: 242, 996 y 4x996 tonos). 40 y 160 MHz no se usan en
+el benchmark (160 MHz sale de la misma regla que 320, pero no se ha validado).
 
 Convenciones (declaradas):
   - Indices de tono k = -N/2 .. N/2-1 (DC en k=0); espaciado df = Fs/N = 78.125 kHz.
@@ -30,7 +30,7 @@ import numpy as np
 
 # Frecuencia de muestreo nominal (MHz) = ancho de banda; FFT por ancho de banda (802.11ax/be, df = 78.125 kHz)
 FFT_SIZE = {20: 256, 40: 512, 80: 1024, 160: 2048, 320: 4096}
-VALIDATED_BW = (20,)
+VALIDATED_BW = (20, 80, 320)
 
 # GI permitidos en el campo de datos EHT (us)
 DATA_GI_US = (0.8, 1.6, 3.2)
@@ -46,27 +46,49 @@ def _check_bw(bw: int) -> None:
         raise ValueError(f"ancho de banda no valido: {bw}")
     if bw not in VALIDATED_BW:
         raise NotImplementedError(
-            f"{bw} MHz pendiente: no se avanza hasta validar 20 MHz (ver docs/LEVEL2.md)")
+            f"{bw} MHz no implementado en el benchmark (validados: {VALIDATED_BW})")
 
 
 # --------------------------------------------------------------------------- plan de tonos
-def tone_plan(bw: int = 20) -> dict:
-    """Plan de tonos del RU que ocupa todo el canal (SISO, SU).
+def _ru996(offset: int = 0) -> np.ndarray:
+    """RU de 996 tonos de un segmento de 80 MHz centrado en `offset`: offset + (-500..-3, 3..500)."""
+    return offset + np.r_[-500:-2, 3:501]
 
-    20 MHz, RU242 (802.11ax 27.3.2.2 / 802.11be 36.3.2, VERIFICAR numeracion de tabla):
+
+# Pilotos del RU996 (802.11ax/be; son los pilotos de los RU242 que lo forman). VERIFICAR contra la norma:
+# una fuente de patente da +-18, +-86, +-152, +-220 en lugar de +-24, +-92, +-158, +-226. Solo cambia que
+# 8 de los 996 tonos cuenten como datos o como pilotos (no afecta a la estimacion: se estima en el LTF).
+_P996 = np.array([24, 92, 158, 226, 266, 334, 400, 468])
+_P996 = np.r_[-_P996[::-1], _P996]
+_SEG80 = {80: (0,), 160: (-512, 512), 320: (-1536, -512, 512, 1536)}
+
+
+def tone_plan(bw: int = 20) -> dict:
+    """Plan de tonos del RU que ocupa todo el canal (SISO, SU). VERIFICAR numeracion de tablas.
+
+    20 MHz, RU242 (802.11ax 27.3.2.2 / 802.11be 36.3.2):
       ocupados -122..-2, 2..122 (242); nulos DC -1,0,1; guardas -128..-123 (6) y 123..127 (5);
       pilotos +-22, +-48, +-90, +-116 (8); datos 234.
+    80 MHz, RU996: ocupados -500..-3, 3..500 (996); DC -2..2; guardas 12/11; 16 pilotos; datos 980.
+    160/320 MHz, 2x996 / 4x996: un RU996 por segmento de 80 MHz desplazado +-512 (160) o +-512, +-1536 (320);
+      pilotos = pilotos del RU996 desplazados igual. 320 MHz: 3984 ocupados, 64 pilotos, 3920 datos;
+      DC -11..11 y huecos de 5 tonos entre segmentos.
     """
     _check_bw(bw)
-    occupied = np.r_[-122:-1, 2:123]
-    pilots = np.array([-116, -90, -48, -22, 22, 48, 90, 116])
+    if bw == 20:
+        occupied = np.r_[-122:-1, 2:123]
+        pilots = np.array([-116, -90, -48, -22, 22, 48, 90, 116])
+    else:
+        occupied = np.concatenate([_ru996(o) for o in _SEG80[bw]])
+        pilots = np.concatenate([o + _P996 for o in _SEG80[bw]])
     data = np.setdiff1d(occupied, pilots)
     return dict(nfft=FFT_SIZE[bw], occupied=occupied, pilots=pilots, data=data)
 
 
 def ltf_tones(bw: int = 20, ltf_type: int = 4) -> np.ndarray:
     """Tonos con energia en el EHT-LTF: los ocupados que son multiplo de c = 4/ltf_type.
-    20 MHz: 4x -> 242 tonos; 2x -> 122 (pares); 1x -> 60 (multiplos de 4). VERIFICAR bordes en la norma."""
+    20 MHz: 4x -> 242 tonos; 2x -> 122 (pares); 1x -> 60 (multiplos de 4). 4x a 80/320 MHz: los 996/3984
+    ocupados. VERIFICAR bordes en la norma."""
     c = _compression(ltf_type)
     occ = tone_plan(bw)["occupied"]
     return occ[occ % c == 0]

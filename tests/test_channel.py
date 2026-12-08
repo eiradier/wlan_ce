@@ -43,8 +43,8 @@ def test_default_k_factor(model, k_db):
 def test_models_pending():
     with pytest.raises(NotImplementedError):
         pdp("F")
-    with pytest.raises(NotImplementedError):
-        TGaxChannel("B", bw_mhz=80)
+    with pytest.raises(ValueError):
+        TGaxChannel("B", bw_mhz=100)
 
 
 def test_tap_statistics_nlos():

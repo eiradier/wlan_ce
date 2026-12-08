@@ -1,7 +1,7 @@
-"""Nivel 2, 20 MHz: metrica (b) del benchmark. Perdida de SNR respecto a CSI perfecta para alcanzar el EVM
+"""Nivel 2 (BW=20|80|320 MHz): metrica (b) del benchmark. Perdida de SNR respecto a CSI perfecta para alcanzar el EVM
 objetivo de cada MCS (7, 9, 11, 13), sin LDPC. TGax B, D y E (NLOS), EHT-LTF 4x, GI 0.8 us.
-Salidas: outputs/level2_20mhz_snr_loss.csv (SNR necesaria y perdida), outputs/level2_20mhz_snr_loss_evm.csv
-(curvas de EVM) y outputs/level2_20mhz_snr_loss.png.
+Salidas: outputs/level2_{BW}mhz_snr_loss.csv (SNR necesaria y perdida), outputs/level2_{BW}mhz_snr_loss_evm.csv
+(curvas de EVM) y outputs/level2_{BW}mhz_snr_loss.png.
 
 Convenciones (declaradas):
   - EVM ZF esperado por paquete (benchmark.evm_zf_expected_db): media sobre simbolos y ruido, exacta para
@@ -25,9 +25,10 @@ from wlanbe import estimators as E
 from wlanbe.benchmark import EstimatorSet, evm_zf_expected_db, required_snr, EVM_TARGET_DB
 
 MODELS = tuple(os.environ.get("MODELS", "B,D,E").split(","))
-N_PKT = int(os.environ.get("N_PKT", 500))
+BW = int(os.environ.get("BW", 20))   # 20, 80 o 320 MHz
+N_PKT = int(os.environ.get("N_PKT", {20: 500, 80: 300, 320: 150}[BW]))
 SNRS = np.arange(0, 61, 1.0)
-cfg = EhtConfig(ltf_type=4, gi_us=0.8)
+cfg = EhtConfig(bw_mhz=BW, ltf_type=4, gi_us=0.8)
 k = cfg.ltf_tones
 pos_data = np.searchsorted(k, cfg.plan["data"])
 OUT = os.path.join(os.path.dirname(__file__), "..", "outputs"); os.makedirs(OUT, exist_ok=True)
@@ -38,7 +39,7 @@ def run_model(model, rng):
     names = list(es(1.0)) + ["CSI perfecta"]
     costs = {n: c for n, (_, c) in es(1.0).items()}
     evm = {n: np.zeros(SNRS.size) for n in names}
-    ch = TGaxChannel(model)
+    ch = TGaxChannel(model, bw_mhz=BW)
     # numeros aleatorios comunes: los mismos canales y ruido normalizado en todas las SNR (curvas monotonas)
     Hs = np.array([ch.realize(rng).freq_response(k, cfg.df) for _ in range(N_PKT)])
     Zs = (rng.standard_normal(Hs.shape) + 1j * rng.standard_normal(Hs.shape)) / np.sqrt(2)
@@ -74,9 +75,9 @@ def main():
                                  snr_nec_db=f"{req:.2f}" if np.isfinite(req) else "no alcanza",
                                  perdida_db=f"{req - ref:.2f}" if np.isfinite(req) else "no alcanza",
                                  evm_suelo_db=f"{evm[n][-1]:.2f}"))
-    with open(os.path.join(OUT, "level2_20mhz_snr_loss.csv"), "w", newline="") as fh:
+    with open(os.path.join(OUT, f"level2_{BW}mhz_snr_loss.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-    with open(os.path.join(OUT, "level2_20mhz_snr_loss_evm.csv"), "w", newline="") as fh:
+    with open(os.path.join(OUT, f"level2_{BW}mhz_snr_loss_evm.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(curves[0])); w.writeheader(); w.writerows(curves)
 
     names = res[MODELS[0]][0]
@@ -111,7 +112,7 @@ def main():
                 a.set_ylabel("perdida de SNR (dB)\n(>10: no alcanza)")
             a.grid(alpha=.3, which="both")
     ax[0, 0].legend(fontsize=6, loc="upper right")
-    fig.tight_layout(); fig.savefig(os.path.join(OUT, "level2_20mhz_snr_loss.png"), dpi=150)
+    fig.tight_layout(); fig.savefig(os.path.join(OUT, f"level2_{BW}mhz_snr_loss.png"), dpi=150)
 
 
 if __name__ == "__main__":

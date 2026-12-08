@@ -1,0 +1,8 @@
+check,value,reference
+sigma_tau TGax D 80 MHz (ns),49.61,50 (TGn 03/940r4)
+E|H|^2,1.0027,1
+max |R_emp - R_teo|,0.0036,~0 (5000 real.)
+max |Y - HX| sin ruido,4.5e-15,< 1e-12
+max |SNR_med - SNR| datos (dB),0.02,< 0.1
+max |SNR_med - SNR| LTF 4x (dB),0.025,< 0.1
+max |SNR_med - SNR| LTF 2x (dB),0.046,< 0.1
