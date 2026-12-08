@@ -193,3 +193,64 @@ Conclusiones:
 - **Solo el LMMSE robusto se mantiene a ≤ 0,4 dB en todos los modelos y MCS.** Es el único estimador "seguro" sin conocer el canal, a 234k mult.
 - **Entre los de bajo coste, el Wiener FIR K=9 es el más robusto** (≤ 1,2 dB en B; ≤ 4,9 dB en E a MCS13; siempre llega). La DCT por bloques es la mejor en B (≈1 dB por 1,1k mult.), pero se rompe en D a MCS altos y en E.
 - **La pérdida crece con la MCS en los estimadores con suelo**: el orden de los estimadores depende de la MCS objetivo, además del canal.
+
+## Resultados a 80 y 320 MHz (`BW=80|320` en `run_level2_estimators.py`, `run_level2_summary.py`, `run_level2_snr_loss.py`)
+Mismo conjunto congelado (`src/wlanbe/benchmark.py`). Paquetes por SNR: 500 (80 MHz) y 200 (320 MHz) para el NMSE; 300 y 150 para la pérdida de SNR. Con 150 paquetes la precisión de la pérdida es de ≈ ±0,1–0,2 dB. Por eso, en algún caso aislado el LMMSE robusto sale por delante del ideal: E, MCS7 a 320 MHz, 0,22 frente a 0,26 dB.
+
+**Procesado por segmento a 320 MHz.** Los 4 RU996 están separados por huecos de 5 a 23 tonos. Si Wiener, DCT y DCT por bloques tratan los 3984 tonos como contiguos, su suelo sin ruido sube 3–13 dB (TGax B: DCT L=249 −39,8 dB frente a −48,7 dB por segmento; Wiener −47,2 frente a −60,2 dB; TGax E: Wiener −34,9 frente a −44,4 dB). Por eso a 320 MHz se aplican por segmento de 80 MHz (996 tonos, los mismos parámetros que a 80 MHz). El coste es el de 80 MHz ×4 (`cost.per_segment`), y para la DCT es 4 veces menor que tratando todo el canal. La DFT y el LMMSE usan las posiciones reales sobre todo el canal.
+
+NMSE (dB) a 30 dB, con σ² estimada (* = frontera de Pareto):
+
+| estimador | mult. 20 / 80 / 320 MHz | B: 20 / 80 / 320 | D: 20 / 80 / 320 | E: 20 / 80 / 320 |
+|---|---|---|---|---|
+| LS | 0 | −30,0 / −30,0 / −30,0 | −30,1 / −30,0 / −30,0 | −30,0 / −30,1 / −30,0 |
+| DCT bloques B=8 L=2 | 1 088 / 4 284 / 17 136 | −36,2 / −35,9 / −36,0 | −35,0 / −34,6 / −34,6 | −30,6 / −30,3 / −30,3 |
+| Wiener FIR K=9 | 8 712 / 35 856 / 143 424 | −35,5 / −35,7 / −35,8 | −35,4 / −35,8 / −35,8 | −34,8 / −35,5 / −35,4 |
+| DFT L=GI (pre) | 8 256 / 41 216 / 197 632 | −19,7 / −24,5 / −24,3 | −20,0 / −24,8 / −24,2 | −19,3 / −23,3 / −23,1 |
+| DCT L=GI/2 | 15 488 / 250 992 / 1 003 968 | −40,2 / −41,2 / −41,1 | −32,8 / −36,8 / −36,8 | −17,5 / −18,4 / −18,6 |
+| DCT L=GI | 30 008 / 498 000 / 1 992 000 | −38,7 / −38,9 / −38,9 | −37,2 / −38,1 / −38,1 | −33,2 / −35,8 / −35,6 |
+| LMMSE robusto | 234 256 / 3 968 064 / 63 489 024 | −40,5 / −41,3 / −41,6 | −40,6 / −41,4 / −41,6 | −40,6 / −41,5 / −41,5 |
+| LMMSE ideal (cota) | igual | −46,9 / −49,5 / −51,0 | −43,4 / −45,8 / −47,0 | −41,9 / −44,9 / −45,9 |
+
+(DCT L=GI/2 y L=GI: 16 y 31 a 20 MHz; 63 y 125 a 80 MHz y por segmento a 320 MHz.)
+
+Pérdida de SNR (dB) frente a CSI perfecta, MCS 7 / 9 / 11 / 13 ("n.a." = no llega):
+
+| estimador | BW | B | D | E |
+|---|---|---|---|---|
+| LS | 20 / 80 / 320 | 3,0–3,1 / 3,0–3,2 / 3,1–3,4 | 3,0 / 3,1–3,2 / 2,9 | 3,0–3,1 / 2,9–3,1 / 3,0–3,1 |
+| DCT bloques B=8 L=2 | 20 | 1,0 / 1,1 / 1,1 / 1,3 | 1,6 / 3,5 / 9,4 / n.a. | n.a. |
+| | 80 | 1,1 / 1,2 / 1,4 / 1,8 | 2,3 / 7,8 / n.a. / n.a. | n.a. |
+| | 320 | 1,3 / 1,6 / 1,7 / 2,4 | 2,5 / 15,4 / n.a. / n.a. | n.a. |
+| Wiener FIR K=9 | 20 | 1,2 / 1,2 / 1,2 / 1,2 | 1,2 / 1,4 / 1,7 / 2,2 | 1,5 / 2,2 / 3,0 / 4,9 |
+| | 80 | 1,1 / 1,1 / 1,1 / 1,1 | 1,1 / 1,2 / 1,4 / 1,7 | 1,3 / 1,7 / 2,4 / 3,7 |
+| | 320 | 1,3 / 1,3 / 1,3 / 1,3 | 1,1 / 1,4 / 1,9 / 2,5 | 1,4 / 2,1 / 3,1 / 5,6 |
+| DFT (L=GI y 2GI) | todos | n.a. | n.a. | n.a. |
+| DCT L=GI/2 | 20 / 80 / 320 | MCS13: 2,9 / 1,4 / 2,3 | solo MCS7: 5,9 / 1,8 / 3,2 | n.a. |
+| DCT L=GI | 20 | 0,6 / 0,7 / 0,8 / 1,0 | 1,1 / 2,3 / 4,4 / n.a. | 4,2 / n.a. / n.a. / n.a. |
+| | 80 | 0,6 / 0,6 / 0,7 / 0,8 | 0,8 / 1,4 / 2,1 / 3,8 | 2,1 / 6,9 / n.a. / n.a. |
+| | 320 | 0,8 / 0,8 / 0,9 / 1,1 | 1,2 / 2,3 / 4,2 / 11,6 | 3,1 / n.a. / n.a. / n.a. |
+| LMMSE robusto | 20 / 80 / 320 | 0,3–0,4 | 0,2–0,4 | 0,2–0,4 |
+| LMMSE ideal (cota) | 20 / 80 / 320 | 0,0–0,1 | 0,0–0,2 | 0,1–0,3 |
+
+SNR necesaria con CSI perfecta, MCS7 / MCS13 (dB): 20 MHz B 31,5 / 42,5, E 34,4 / 45,4; 80 MHz B 33,7 / 44,7, E 36,0 / 47,0; 320 MHz B 36,5 / 47,5, E 36,8 / 47,8. Sube con el ancho de banda porque cada paquete tiene más tonos desvanecidos (media por paquete de 1/|H|²).
+
+Conclusiones:
+- **Las conclusiones de 20 MHz se mantienen a 80 y 320 MHz.** Con los parámetros escalados (retardo) o fijos en tonos, el NMSE de cada estimador cambia ≤ 1 dB entre anchos de banda, salvo la DFT, cuyo suelo mejora de −20 a −24 dB pero sigue sin servir. La única excepción es el suelo por los huecos a 320 MHz, que se evita procesando por segmento.
+- **El coste es lo que cambia.** El LMMSE crece con N² (234k → 4,0M → 63,5M mult., con 13·N² palabras de tabla: 206 M palabras a 320 MHz); el resto crece con N. A 320 MHz el LMMSE robusto cuesta 440 veces más que el Wiener K=9 para ganar 1–5 dB de SNR.
+- **Wiener FIR K=9 es la opción robusta de bajo coste en todos los anchos de banda:** llega a todas las MCS en B, D y E con ≤ 1,3 dB en B y ≤ 5,6 dB en E a MCS13 (143k mult. a 320 MHz). Los fabricantes usan Wiener según Ghost-LSNet, y estos resultados son coherentes con ello.
+- **La DCT por bloques (la más barata) y la DCT con L ajustada solo sirven con canales cortos** (B, o D a MCS bajas). La DCT tiene que cubrir el GI (L=GI) para no romperse en D/E.
+
+## Contraste con Ghost-LSNet (80 MHz, TGn B y D, 0–40 dB)
+Ghost-LSNet (Zhang et al., ICC 2026; tabla de extracción P01) compara su red con Wiener en 802.11be a 80 MHz (996 subportadoras), con TGn B y D y SNR de 0 a 40 dB. Su orden de MSE es GLSNet ≈ LSNet < DNCNN < Wiener. **No da el coste ni la definición del Wiener** (orden, PDP de diseño, σ² conocida o estimada). Nuestro Wiener FIR K=9 (σ² estimada, PDP uniforme de 0,8 µs) frente a LS, NMSE en dB:
+
+| SNR (dB) | 0 | 10 | 20 | 30 | 40 |
+|---|---|---|---|---|---|
+| B: LS | 0,1 | −10,1 | −19,9 | −30,0 | −40,0 |
+| B: Wiener FIR K=9 | −8,8 | −17,9 | −26,2 | −35,7 | −45,6 |
+| B: LMMSE robusto / ideal | −11,8 / −20,8 | −21,7 / −30,5 | −31,3 / −39,8 | −41,3 / −49,5 | −51,4 / −59,4 |
+| D: LS | −0,2 | −10,1 | −20,0 | −30,0 | −40,0 |
+| D: Wiener FIR K=9 | −9,2 | −18,2 | −26,6 | −35,8 | −44,4 |
+| D: LMMSE robusto / ideal | −12,1 / −17,4 | −21,7 / −26,3 | −31,5 / −35,9 | −41,4 / −45,8 | −51,3 / −55,6 |
+
+El Wiener gana a LS ≈ 9 dB a 0 dB y 5–6 dB de 10 a 40 dB, por 36k mult. reales por estimación. Ghost-LSNet declara 1,922 GFLOPs (verificar si es por estimación o por lote de 8), unas 50 000 veces más. **Pendiente:** leer en sus figuras el MSE de su Wiener y de LS para comprobar la diferencia (no se ha podido acceder al artículo desde esta sesión; no se inventan cifras).

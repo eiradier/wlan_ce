@@ -1,0 +1,121 @@
+modelo,mcs,evm_obj_db,estimador,rmults,snr_nec_db,perdida_db,evm_suelo_db
+B,7,-27.0,LS,0,39.90,3.38,-47.48
+B,7,-27.0,LMMSE ideal,63489024,36.59,0.07,-50.44
+B,7,-27.0,LMMSE robusto,63489024,36.87,0.35,-50.18
+B,7,-27.0,Wiener FIR K=9 x4 seg.,143424,37.86,1.34,-48.29
+B,7,-27.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-20.36
+B,7,-27.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-21.01
+B,7,-27.0,DCT L=63 x4 seg.,1003968,37.10,0.58,-42.51
+B,7,-27.0,DCT L=125 x4 seg.,1992000,37.33,0.81,-46.47
+B,7,-27.0,DCT bloques B=8 L=2 x4 seg.,17136,37.83,1.31,-42.66
+B,7,-27.0,CSI perfecta,,36.52,0.00,-50.48
+B,9,-32.0,LS,0,44.86,3.34,-47.48
+B,9,-32.0,LMMSE ideal,63489024,41.57,0.05,-50.44
+B,9,-32.0,LMMSE robusto,63489024,41.89,0.37,-50.18
+B,9,-32.0,Wiener FIR K=9 x4 seg.,143424,42.79,1.27,-48.29
+B,9,-32.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-20.36
+B,9,-32.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-21.01
+B,9,-32.0,DCT L=63 x4 seg.,1003968,42.36,0.84,-42.51
+B,9,-32.0,DCT L=125 x4 seg.,1992000,42.30,0.78,-46.47
+B,9,-32.0,DCT bloques B=8 L=2 x4 seg.,17136,43.16,1.64,-42.66
+B,9,-32.0,CSI perfecta,,41.52,0.00,-50.48
+B,11,-35.0,LS,0,47.78,3.26,-47.48
+B,11,-35.0,LMMSE ideal,63489024,44.56,0.04,-50.44
+B,11,-35.0,LMMSE robusto,63489024,44.85,0.33,-50.18
+B,11,-35.0,Wiener FIR K=9 x4 seg.,143424,45.78,1.26,-48.29
+B,11,-35.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-20.36
+B,11,-35.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-21.01
+B,11,-35.0,DCT L=63 x4 seg.,1003968,45.80,1.28,-42.51
+B,11,-35.0,DCT L=125 x4 seg.,1992000,45.40,0.88,-46.47
+B,11,-35.0,DCT bloques B=8 L=2 x4 seg.,17136,46.25,1.73,-42.66
+B,11,-35.0,CSI perfecta,,44.52,0.00,-50.48
+B,13,-38.0,LS,0,50.65,3.13,-47.48
+B,13,-38.0,LMMSE ideal,63489024,47.56,0.04,-50.44
+B,13,-38.0,LMMSE robusto,63489024,47.83,0.31,-50.18
+B,13,-38.0,Wiener FIR K=9 x4 seg.,143424,48.80,1.28,-48.29
+B,13,-38.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-20.36
+B,13,-38.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-21.01
+B,13,-38.0,DCT L=63 x4 seg.,1003968,49.78,2.26,-42.51
+B,13,-38.0,DCT L=125 x4 seg.,1992000,48.59,1.07,-46.47
+B,13,-38.0,DCT bloques B=8 L=2 x4 seg.,17136,49.96,2.44,-42.66
+B,13,-38.0,CSI perfecta,,47.52,0.00,-50.48
+D,7,-27.0,LS,0,40.08,2.92,-46.96
+D,7,-27.0,LMMSE ideal,63489024,37.20,0.04,-49.74
+D,7,-27.0,LMMSE robusto,63489024,37.36,0.19,-49.54
+D,7,-27.0,Wiener FIR K=9 x4 seg.,143424,38.27,1.11,-43.64
+D,7,-27.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-19.20
+D,7,-27.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-19.82
+D,7,-27.0,DCT L=63 x4 seg.,1003968,40.40,3.24,-30.65
+D,7,-27.0,DCT L=125 x4 seg.,1992000,38.34,1.18,-38.03
+D,7,-27.0,DCT bloques B=8 L=2 x4 seg.,17136,39.62,2.46,-32.07
+D,7,-27.0,CSI perfecta,,37.16,0.00,-49.84
+D,9,-32.0,LS,0,45.01,2.85,-46.96
+D,9,-32.0,LMMSE ideal,63489024,42.20,0.04,-49.74
+D,9,-32.0,LMMSE robusto,63489024,42.36,0.20,-49.54
+D,9,-32.0,Wiener FIR K=9 x4 seg.,143424,43.58,1.42,-43.64
+D,9,-32.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-19.20
+D,9,-32.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-19.82
+D,9,-32.0,DCT L=63 x4 seg.,1003968,no alcanza,no alcanza,-30.65
+D,9,-32.0,DCT L=125 x4 seg.,1992000,44.47,2.31,-38.03
+D,9,-32.0,DCT bloques B=8 L=2 x4 seg.,17136,57.60,15.44,-32.07
+D,9,-32.0,CSI perfecta,,42.16,0.00,-49.84
+D,11,-35.0,LS,0,48.03,2.86,-46.96
+D,11,-35.0,LMMSE ideal,63489024,45.21,0.05,-49.74
+D,11,-35.0,LMMSE robusto,63489024,45.42,0.26,-49.54
+D,11,-35.0,Wiener FIR K=9 x4 seg.,143424,47.02,1.86,-43.64
+D,11,-35.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-19.20
+D,11,-35.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-19.82
+D,11,-35.0,DCT L=63 x4 seg.,1003968,no alcanza,no alcanza,-30.65
+D,11,-35.0,DCT L=125 x4 seg.,1992000,49.32,4.16,-38.03
+D,11,-35.0,DCT bloques B=8 L=2 x4 seg.,17136,no alcanza,no alcanza,-32.07
+D,11,-35.0,CSI perfecta,,45.16,0.00,-49.84
+D,13,-38.0,LS,0,51.01,2.85,-46.96
+D,13,-38.0,LMMSE ideal,63489024,48.22,0.06,-49.74
+D,13,-38.0,LMMSE robusto,63489024,48.51,0.35,-49.54
+D,13,-38.0,Wiener FIR K=9 x4 seg.,143424,50.70,2.54,-43.64
+D,13,-38.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-19.20
+D,13,-38.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-19.82
+D,13,-38.0,DCT L=63 x4 seg.,1003968,no alcanza,no alcanza,-30.65
+D,13,-38.0,DCT L=125 x4 seg.,1992000,59.75,11.59,-38.03
+D,13,-38.0,DCT bloques B=8 L=2 x4 seg.,17136,no alcanza,no alcanza,-32.07
+D,13,-38.0,CSI perfecta,,48.16,0.00,-49.84
+E,7,-27.0,LS,0,39.91,3.13,-47.31
+E,7,-27.0,LMMSE ideal,63489024,37.04,0.26,-50.09
+E,7,-27.0,LMMSE robusto,63489024,37.00,0.22,-49.92
+E,7,-27.0,Wiener FIR K=9 x4 seg.,143424,38.17,1.39,-40.00
+E,7,-27.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-15.43
+E,7,-27.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-19.80
+E,7,-27.0,DCT L=63 x4 seg.,1003968,no alcanza,no alcanza,-9.25
+E,7,-27.0,DCT L=125 x4 seg.,1992000,39.86,3.08,-31.84
+E,7,-27.0,DCT bloques B=8 L=2 x4 seg.,17136,no alcanza,no alcanza,-23.24
+E,7,-27.0,CSI perfecta,,36.78,0.00,-50.22
+E,9,-32.0,LS,0,44.76,2.98,-47.31
+E,9,-32.0,LMMSE ideal,63489024,41.97,0.19,-50.09
+E,9,-32.0,LMMSE robusto,63489024,42.05,0.26,-49.92
+E,9,-32.0,Wiener FIR K=9 x4 seg.,143424,43.85,2.07,-40.00
+E,9,-32.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-15.43
+E,9,-32.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-19.80
+E,9,-32.0,DCT L=63 x4 seg.,1003968,no alcanza,no alcanza,-9.25
+E,9,-32.0,DCT L=125 x4 seg.,1992000,no alcanza,no alcanza,-31.84
+E,9,-32.0,DCT bloques B=8 L=2 x4 seg.,17136,no alcanza,no alcanza,-23.24
+E,9,-32.0,CSI perfecta,,41.78,0.00,-50.22
+E,11,-35.0,LS,0,47.78,3.00,-47.31
+E,11,-35.0,LMMSE ideal,63489024,44.94,0.16,-50.09
+E,11,-35.0,LMMSE robusto,63489024,45.06,0.27,-49.92
+E,11,-35.0,Wiener FIR K=9 x4 seg.,143424,47.91,3.12,-40.00
+E,11,-35.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-15.43
+E,11,-35.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-19.80
+E,11,-35.0,DCT L=63 x4 seg.,1003968,no alcanza,no alcanza,-9.25
+E,11,-35.0,DCT L=125 x4 seg.,1992000,no alcanza,no alcanza,-31.84
+E,11,-35.0,DCT bloques B=8 L=2 x4 seg.,17136,no alcanza,no alcanza,-23.24
+E,11,-35.0,CSI perfecta,,44.78,0.00,-50.22
+E,13,-38.0,LS,0,50.73,2.95,-47.31
+E,13,-38.0,LMMSE ideal,63489024,47.92,0.14,-50.09
+E,13,-38.0,LMMSE robusto,63489024,48.06,0.28,-49.92
+E,13,-38.0,Wiener FIR K=9 x4 seg.,143424,53.39,5.61,-40.00
+E,13,-38.0,DFT L=256 (pre=64),197632,no alcanza,no alcanza,-15.43
+E,13,-38.0,DFT L=512 (pre=64),198656,no alcanza,no alcanza,-19.80
+E,13,-38.0,DCT L=63 x4 seg.,1003968,no alcanza,no alcanza,-9.25
+E,13,-38.0,DCT L=125 x4 seg.,1992000,no alcanza,no alcanza,-31.84
+E,13,-38.0,DCT bloques B=8 L=2 x4 seg.,17136,no alcanza,no alcanza,-23.24
+E,13,-38.0,CSI perfecta,,47.78,0.00,-50.22

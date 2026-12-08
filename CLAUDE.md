@@ -7,7 +7,7 @@ Objetivo: artículo "survey + benchmark" para IEEE OJ-COMS. NO hacer nivel 3 (s�
 - `docs/SPEC.md`: diseño del benchmark (leer primero).
 - `docs/Survey_CE_WiFi_criterios_y_extraccion.xlsx`: criterios, tabla de extracción (36 trabajos), coste comparado, esquema, búsquedas, pendientes.
 - `src/cost.py`, `src/run_level1.py`: nivel 1 (coste analítico). Salidas en `outputs/`.
-- `src/wlanbe/`, `tests/`, `src/run_level2_*.py`, `docs/LEVEL2.md`: nivel 2 (OFDM EHT SISO + TGax B/D/E, 20 MHz validado; scripts con `MODEL=B|D|E`).
+- `src/wlanbe/`, `tests/`, `src/run_level2_*.py`, `docs/LEVEL2.md`: nivel 2 (OFDM EHT SISO + TGax B/D/E, 20/80/320 MHz validados; scripts con `MODEL=B|D|E` y `BW=20|80|320`).
 
 ## Hallazgos que condicionan el trabajo
 - No existe un survey de CE en WiFi con perspectiva de coste (cercanos: Bray et al. Appl. Sci. 2026 [DL, OFDM general], Bai et al. Sensors 2026 [802.11p/bd]).
@@ -28,5 +28,6 @@ Estimadores clásicos a 20 MHz hechos y validados contra la teoría (docs/LEVEL2
 Barridos y σ² estimada hechos (`src/run_level2_sweeps.py`). SURE descartado (decisión del usuario: ya hay métodos suficientes).
 TGax D/E a 20 MHz hechos (tablas contrastadas con 3 implementaciones abiertas; documento IEEE no accesible desde la sesión: verificar). Resumen: `src/run_level2_summary.py`.
 Conjunto de estimadores congelado en `src/wlanbe/benchmark.py`. Métrica de enlace (en lugar del PER, sin LDPC): pérdida de SNR frente a CSI perfecta para el EVM objetivo de MCS 7/9/11/13 (`src/run_level2_snr_loss.py`).
-20 MHz congelado. Siguiente: 80 y 320 MHz con el conjunto congelado; reproducir Wiener vs LS de Ghost-LSNet a 80 MHz; tabla de contraste con cifras DL publicadas. Aplazado: LTF 2x, secuencia EHT-LTF real, contraste con MATLAB.
+80 y 320 MHz hechos (regla TGac de taps; 320 MHz con k=8 supuesto: verificar; a 320 MHz Wiener/DCT por segmento de 80 MHz). Wiener vs LS a 80 MHz en el setup de Ghost-LSNet hecho; falta leer sus cifras en el artículo.
+Siguiente: tabla de contraste con cifras DL publicadas; reejecutar Ghost-LSNet y RG-BRN. Aplazado: LTF 2x, secuencia EHT-LTF real, contraste con MATLAB.
 Trabajar directamente sobre `main` (sin ramas).
