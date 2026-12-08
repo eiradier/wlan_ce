@@ -1,7 +1,7 @@
-# Nivel 2 — capa física 802.11be SISO (estado: 20 MHz validado, TGax B/D/E, estimadores clásicos)
+# Nivel 2 — capa física 802.11be SISO (estado: 20, 80 y 320 MHz validados, TGax B/D/E, estimadores clásicos)
 
 Código: `src/wlanbe/` (`ofdm.py`, `channel.py`, `qam.py`). Tests: `python -m pytest`.
-Validación: `MODEL=B python src/run_level2_validate.py` (B, D o E; por defecto B) → `outputs/level2_20mhz_validation_{B,D,E}.{csv,png}`.
+Validación: `MODEL=B BW=20 python src/run_level2_validate.py` (MODEL = B, D o E; BW = 20, 80 o 320 MHz) → `outputs/level2_{BW}mhz_validation_{B,D,E}.{csv,png}`.
 
 ## Qué hay
 - Plan de tonos EHT 20 MHz, RU242: ocupados −122..−2, 2..122; DC −1,0,1; guardas 6/5; pilotos ±22, ±48, ±90, ±116; 234 datos. **Verificar** la numeración de la tabla en 802.11be-2024.
@@ -34,10 +34,33 @@ Validación: `MODEL=B python src/run_level2_validate.py` (B, D o E; por defecto 
 
 Tests adicionales: ida y vuelta sin ruido para todas las combinaciones LTF/GI; Parseval y CP; la forma de onda a 5·Fs diezmada coincide con la de 1·Fs (interpolación ideal); el LTF 2x es la mitad del 4x; estadística Rayleigh y K-factor por momentos; correlación en frecuencia; ISI con un eco de 1 µs (GI 0,8 µs) que desaparece con GI 3,2 µs; comprobación de escala NMSE(LS) = 1/SNR (dentro del test; no es el módulo de estimadores); EVM = −SNR con CSI perfecto.
 
-## Pendiente antes de 80/320 MHz
-- Contrastar con MATLAB WLAN Toolbox cuando esté disponible (`wlanTGaxChannel` modelo B a 20 MHz: σ_τ, correlación en frecuencia; `wlanEHTOFDMInfo`: índices de tonos).
+## Pendiente (no bloquea)
+- Contrastar con MATLAB WLAN Toolbox cuando esté disponible (`wlanTGaxChannel`: σ_τ, correlación en frecuencia y resolución de taps a 80/320 MHz; `wlanEHTOFDMInfo`: índices de tonos y pilotos).
 - Secuencias EHT-LTF reales.
-- Para > 40 MHz: resolución de taps TGac/TGax y rejilla de sobremuestreo (a 320 MHz, U = 5 da 0,625 ns).
+
+## 80 y 320 MHz
+Supuestos (marcados):
+- **Tonos.** 80 MHz, RU996: ocupados −500..−3, 3..500 (996); DC −2..2; guardas 12/11; 16 pilotos (±24, ±92, ±158, ±226, ±266, ±334, ±400, ±468, que son los pilotos de los RU242 que forman el RU996); 980 datos. 320 MHz, 4×996: un RU996 por segmento de 80 MHz, desplazado −1536, −512, +512, +1536; pilotos desplazados igual (64); 3920 datos; DC −11..11 y huecos de 5 tonos entre segmentos. **Verificar** contra 802.11be-2024: una patente da ±18, ±86, ±152, ±220 para los 8 pilotos interiores. Solo cambia qué 8 de 996 tonos cuentan como datos.
+- **EHT-LTF 4x** en todos los tonos ocupados (996/3984). La secuencia es de sustitución, como a 20 MHz.
+- **Resolución de taps (TGac, 802.11-09/0308r12 y 09/0575).** Para > 40 MHz el espaciado se reduce a 10/k ns: k = 2 a 80 MHz (5 ns) y 4 a 160 MHz. Tras cada tap TGn de un cluster se añaden k−1 taps, con la potencia interpolada linealmente en dB hacia el siguiente tap del cluster. A 320 MHz se **supone** k = 8 (1,25 ns), extendiendo la regla; **verificar** con `wlanTGaxChannel` (CBW320). Fuentes: la descripción de 09/0575 y la tabla de espaciados de la documentación de `wlanTGacChannel`; el texto final de 09/0308r12 no se ha podido leer.
+- **Sobremuestreo U = 5:** 400 MHz (2,5 ns) a 80 MHz y 1,6 GHz (0,625 ns) a 320 MHz. Los retardos siguen siendo enteros.
+- **Estimadores** (`src/wlanbe/benchmark.py`). Los parámetros fijados en retardo se escalan con el ancho de banda: DFT L = 0,8 µs·BW (64 / 256) y pre = 0,2 µs·BW (16 / 64); DCT L = 2NΔf·0,8 µs (125 / 498) y su mitad (63 / 249). Los fijados en tonos no cambian (Wiener K=9, bloques B=8 L=2). El Wiener FIR y la DCT tratan los tonos como contiguos también a través de los huecos de 320 MHz (supuesto, como el hueco DC a 20 MHz).
+- **Implementación** (no cambia los resultados de 20 MHz):
+  - la covarianza se calcula como producto de matrices, sin el tensor N×N×L, que a 320 MHz ocuparía 16 GB;
+  - el PDP robusto usa 64·BW/20 retardos, para que la correlación del peine no se repita dentro de la banda (con 64 retardos el periodo es 75 MHz);
+  - el LMMSE se aplica como V·diag(λ/(λ+σ²))·Vᴴ, que es la misma matriz W pero no obliga a guardar 13 matrices de 3984² (el coste contado sigue siendo el de la matriz completa).
+
+Validación (semilla 2026; `tests/test_wideband.py`, `run_level2_validate.py` con BW = 80 y 320):
+
+| | B 80 | D 80 | E 80 | B 320 | D 320 | E 320 |
+|---|---|---|---|---|---|---|
+| σ_τ (ns) | 15,93 | 49,61 | 97,24 | 15,98 | 49,14 | 95,85 |
+| E\|H\|² | 1,001 | 1,003 | 1,004 | 1,000 | 0,997 | 0,998 |
+| max \|R_emp − R_teo\| | 0,008 | 0,004 | 0,005 | 0,015 | 0,011 | 0,010 |
+| max \|Y − HX\| | 1e-15 | 5e-15 | 9e-15 | 7e-15 | 2e-14 | 4e-14 |
+| error de SNR por tono, máx. (datos / LTF 4x / LTF 2x, dB) | 0,02/0,03/0,03 | 0,02/0,03/0,05 | 0,02/0,03/0,05 | 0,02/0,02/0,02 | 0,01/0,02/0,02 | 0,01/0,02/0,02 |
+
+La interpolación de taps cambia poco el PDP (σ_τ de E: 99,0 → 97,2 → 95,9 ns a 20 / 80 / 320 MHz).
 
 ## Validación del canal D/E
 | comprobación | B | D | E |
