@@ -1,0 +1,49 @@
+modelo,snr_db,estimador,rmults,nmse_db,frontera
+B,20,LS,0,-20.02,True
+B,20,LMMSE robusto,63489024,-31.63,False
+B,20,Wiener FIR K=9 x4 seg.,143424,-26.3,True
+B,20,DFT L=256 (pre=64),197632,-23.66,False
+B,20,DFT L=512 (pre=64),198656,-23.2,False
+B,20,DCT L=63 x4 seg.,1003968,-31.92,True
+B,20,DCT L=125 x4 seg.,1992000,-29.03,False
+B,20,DCT bloques B=8 L=2 x4 seg.,17136,-26.08,True
+D,20,LS,0,-20.01,True
+D,20,LMMSE robusto,63489024,-31.6,True
+D,20,Wiener FIR K=9 x4 seg.,143424,-26.66,True
+D,20,DFT L=256 (pre=64),197632,-23.81,False
+D,20,DFT L=512 (pre=64),198656,-23.36,False
+D,20,DCT L=63 x4 seg.,1003968,-31.08,True
+D,20,DCT L=125 x4 seg.,1992000,-28.92,False
+D,20,DCT bloques B=8 L=2 x4 seg.,17136,-25.91,True
+E,20,LS,0,-20.02,True
+E,20,LMMSE robusto,63489024,-31.64,True
+E,20,Wiener FIR K=9 x4 seg.,143424,-26.89,True
+E,20,DFT L=256 (pre=64),197632,-22.59,False
+E,20,DFT L=512 (pre=64),198656,-23.74,False
+E,20,DCT L=63 x4 seg.,1003968,-18.3,False
+E,20,DCT L=125 x4 seg.,1992000,-28.54,True
+E,20,DCT bloques B=8 L=2 x4 seg.,17136,-25.0,True
+B,30,LS,0,-30.04,True
+B,30,LMMSE robusto,63489024,-41.59,True
+B,30,Wiener FIR K=9 x4 seg.,143424,-35.81,False
+B,30,DFT L=256 (pre=64),197632,-24.3,False
+B,30,DFT L=512 (pre=64),198656,-24.39,False
+B,30,DCT L=63 x4 seg.,1003968,-41.13,True
+B,30,DCT L=125 x4 seg.,1992000,-38.91,False
+B,30,DCT bloques B=8 L=2 x4 seg.,17136,-35.95,True
+D,30,LS,0,-30.02,True
+D,30,LMMSE robusto,63489024,-41.6,True
+D,30,Wiener FIR K=9 x4 seg.,143424,-35.76,True
+D,30,DFT L=256 (pre=64),197632,-24.22,False
+D,30,DFT L=512 (pre=64),198656,-24.35,False
+D,30,DCT L=63 x4 seg.,1003968,-36.77,True
+D,30,DCT L=125 x4 seg.,1992000,-38.06,True
+D,30,DCT bloques B=8 L=2 x4 seg.,17136,-34.63,True
+E,30,LS,0,-29.98,True
+E,30,LMMSE robusto,63489024,-41.55,True
+E,30,Wiener FIR K=9 x4 seg.,143424,-35.35,True
+E,30,DFT L=256 (pre=64),197632,-23.15,False
+E,30,DFT L=512 (pre=64),198656,-24.99,False
+E,30,DCT L=63 x4 seg.,1003968,-18.59,False
+E,30,DCT L=125 x4 seg.,1992000,-35.57,True
+E,30,DCT bloques B=8 L=2 x4 seg.,17136,-30.3,True
