@@ -4,3 +4,4 @@ Salidas: `outputs/level1_cost.csv`, `outputs/level1_scaling.png`.
 
 Nivel 2 (20 MHz, OFDM EHT SISO + TGax B): `pip install -r requirements.txt`, `python -m pytest`,
 `python src/run_level2_validate.py`. Ver `docs/LEVEL2.md`.
+Estimadores clásicos a 20 MHz: `python src/run_level2_estimators.py` → `outputs/level2_20mhz_estimators.*`.

@@ -1,4 +1,4 @@
-# Nivel 2 — capa física 802.11be SISO (estado: 20 MHz validado, sin estimadores)
+# Nivel 2 — capa física 802.11be SISO (estado: 20 MHz validado + estimadores clásicos)
 
 Código: `src/wlanbe/` (`ofdm.py`, `channel.py`, `qam.py`). Tests: `python -m pytest`.
 Validación: `python src/run_level2_validate.py` → `outputs/level2_20mhz_validation.{png,csv}`.
@@ -33,3 +33,40 @@ Tests adicionales: ida y vuelta sin ruido para todas las combinaciones LTF/GI; P
 - Contrastar con MATLAB WLAN Toolbox cuando esté disponible (`wlanTGaxChannel` modelo B a 20 MHz: σ_τ, correlación en frecuencia; `wlanEHTOFDMInfo`: índices de tonos).
 - Secuencias EHT-LTF reales; modelos D/E.
 - Para > 40 MHz: resolución de taps TGac/TGax y rejilla de sobremuestreo (a 320 MHz, U = 5 da 0,625 ns).
+
+## Estimadores clásicos a 20 MHz (`src/wlanbe/estimators.py`)
+Ejecutar: `python src/run_level2_estimators.py` (≈45 s; `N_PKT=100` para una prueba rápida) → `outputs/level2_20mhz_estimators.{csv,png}`.
+Configuración: TGax B NLOS, EHT-LTF 4x (1 símbolo), GI 0,8 µs, 1000 paquetes por punto, cadena completa en el dominio del tiempo.
+
+| estimador | implementación | supuestos |
+|---|---|---|
+| LS | Y/X (X = ±1) | — |
+| LMMSE ideal | W = R(R+σ²I)⁻¹ con el PDP verdadero | cota inferior; σ² conocida |
+| LMMSE robusto | PDP uniforme en [0, GI] (Edfors 1998) | σ² conocida |
+| Wiener FIR K=9 | K coef. compartidos, diseño robusto | bordes de banda con LS (como cost.py); hueco DC ignorado |
+| Truncación DFT | IFFT 256 → L taps (4 precursores) → FFT | sin tratamiento de nulos |
+| DCT clásica | DCT-II de 242 tonos, L = ⌈2NΔf·GI⌉ = 31 coef. | hueco DC ignorado |
+| DCT por bloques | B=8, ⌈N/8⌉+1 bloques solapados, L=2 coef./bloque, promedio en solapes | **interpretación propia de Diallo 2013, verificar** |
+
+NMSE (dB):
+
+| estimador | mult. reales | 0 dB | 10 dB | 20 dB | 30 dB | 40 dB |
+|---|---|---|---|---|---|---|
+| LS | 0 | 0,0 | −10,1 | −20,1 | −30,0 | −40,2 |
+| LMMSE ideal | 234 256 | −19,0 | −28,1 | −37,5 | −46,9 | −56,7 |
+| LMMSE robusto | 234 256 | −10,3 | −19,8 | −29,2 | −38,5 | −47,9 |
+| Wiener FIR K=9 | 8 712 | −8,1 | −16,8 | −24,8 | −35,0 | −45,4 |
+| DFT L=16 (pre=4) | 8 256 | −11,4 | −17,9 | −19,6 | −19,7 | −19,8 |
+| DFT L=32 (pre=4) | 8 320 | −8,8 | −16,7 | −19,7 | −20,1 | −20,2 |
+| DCT L=31 | 234 256 | −8,9 | −19,0 | −29,0 | −38,7 | −47,4 |
+| DCT bloques B=8 L=2 | 1 088 | −6,2 | −16,3 | −26,3 | −36,2 | −45,5 |
+
+Validación (tests/test_estimators.py): sin truncar, cada estimador devuelve LS; LMMSE ideal simulado = tr(R − R(R+σ²I)⁻¹R)/tr(R) (±0,25 dB a 0/20/40 dB); MSE del Wiener FIR en tonos interiores = teórico (diseño ideal y robusto); ningún estimador mejora al LMMSE ideal; la interpolación LMMSE 2x → 242 tonos funciona.
+
+Observaciones:
+- **Truncación DFT: suelo de ≈ −20 dB.** No es un fallo: con los 256 tonos (sin nulos) el suelo sigue en −19 dB. Se debe a la fuga de un canal cuyos retardos no son múltiplos de 1/Fs (rejilla TGax de 10 ns frente a muestras de 50 ns; van de Beek 1995, Edfors 1998), a la que se suma la de los tonos nulos. Conservar 4 precursores (mismo coste) baja el suelo de −13,5 a −18,7 dB; subir L a 32 apenas lo mejora. Con L=16 es peor que LS por encima de ~18 dB.
+- La DCT por bloques está en la frontera de Pareto: a 30 dB, −36,2 dB con 1 088 mult., frente a −35,0 dB del Wiener K=9 con 8 712.
+- La DCT clásica (L=31) rinde como el LMMSE robusto, con el mismo coste (N² con IDCT completa; cota superior, ver SPEC).
+- EVM: con 1 LTF las diferencias se reducen a ~1–3 dB (LS pierde ≈ 3 dB, porque el ruido de estimación se suma al de los datos). La DFT satura en ≈ −16 dB, inservible para MCS altos.
+
+Pendiente: barridos (K del Wiener, L de DFT/DCT, L y solape de la DCT por bloques); σ² estimada en lugar de genie; LTF 2x; TGax D/E; PER (requiere LDPC y el mapeo QAM de la norma).

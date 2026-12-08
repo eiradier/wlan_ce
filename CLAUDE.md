@@ -24,4 +24,6 @@ Objetivo: artículo "survey + benchmark" para IEEE OJ-COMS. NO hacer nivel 3 (s�
 
 ## Siguiente paso
 Nivel 2: hecho OFDM + TGax B a 20 MHz, validado (ver docs/LEVEL2.md; pendientes: secuencia EHT-LTF real, pilotos, contraste con MATLAB).
-Siguiente: estimadores clásicos a 20 MHz; luego TGax D/E; 80/320 MHz solo después.
+Estimadores clásicos a 20 MHz hechos y validados contra la teoría (docs/LEVEL2.md, `src/run_level2_estimators.py`).
+Siguiente: barridos de parámetros, σ² estimada, LTF 2x, TGax D/E; 80/320 MHz solo después.
+Trabajar directamente sobre `main` (sin ramas).
