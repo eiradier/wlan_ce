@@ -7,6 +7,7 @@ Objetivo: artículo "survey + benchmark" para IEEE OJ-COMS. NO hacer nivel 3 (s�
 - `docs/SPEC.md`: diseño del benchmark (leer primero).
 - `docs/Survey_CE_WiFi_criterios_y_extraccion.xlsx`: criterios, tabla de extracción (36 trabajos), coste comparado, esquema, búsquedas, pendientes.
 - `src/cost.py`, `src/run_level1.py`: nivel 1 (coste analítico). Salidas en `outputs/`.
+- `src/wlanbe/`, `tests/`, `src/run_level2_validate.py`, `docs/LEVEL2.md`: nivel 2 (OFDM EHT SISO + TGax B, 20 MHz validado).
 
 ## Hallazgos que condicionan el trabajo
 - No existe un survey de CE en WiFi con perspectiva de coste (cercanos: Bray et al. Appl. Sci. 2026 [DL, OFDM general], Bai et al. Sensors 2026 [802.11p/bd]).
@@ -22,4 +23,5 @@ Objetivo: artículo "survey + benchmark" para IEEE OJ-COMS. NO hacer nivel 3 (s�
 - No inventar cifras de papers: citar fuente y marcar "verificar" si dudoso.
 
 ## Siguiente paso
-Nivel 2: implementar capa OFDM 802.11be (SISO, 20/80/320 MHz) y canal TGax B/D/E, validar, luego estimadores y curvas de NMSE/EVM/PER.
+Nivel 2: hecho OFDM + TGax B a 20 MHz, validado (ver docs/LEVEL2.md; pendientes: secuencia EHT-LTF real, pilotos, contraste con MATLAB).
+Siguiente: estimadores clásicos a 20 MHz; luego TGax D/E; 80/320 MHz solo después.

@@ -1,3 +1,6 @@
 # Benchmark de estimación de canal WLAN (rendimiento vs coste)
 Ver `docs/SPEC.md`. Ejecutar nivel 1: `python src/run_level1.py` (requiere numpy no; solo matplotlib).
 Salidas: `outputs/level1_cost.csv`, `outputs/level1_scaling.png`.
+
+Nivel 2 (20 MHz, OFDM EHT SISO + TGax B): `pip install -r requirements.txt`, `python -m pytest`,
+`python src/run_level2_validate.py`. Ver `docs/LEVEL2.md`.

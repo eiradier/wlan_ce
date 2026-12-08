@@ -1,0 +1,8 @@
+check,value,reference
+sigma_tau TGax B (ns),15.65,15 (TGn 03/940r4)
+E|H|^2,1.0018,1
+max |R_emp - R_teo|,0.0119,~0 (5000 real.)
+max |Y - HX| sin ruido,9.4e-16,< 1e-12
+max |SNR_med - SNR| datos (dB),0.026,< 0.1
+max |SNR_med - SNR| LTF 4x (dB),0.074,< 0.1
+max |SNR_med - SNR| LTF 2x (dB),0.091,< 0.1
