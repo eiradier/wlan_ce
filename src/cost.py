@@ -107,24 +107,6 @@ def n_dct_blocks(N, B=8):
     """SUPUESTO: ceil(N/B)+1 bloques solapados (Diallo: 8 bloques para 56 tonos)."""
     return ceil(N / B) + 1
 
-def dct_sure(bw, L_max=16, iq=2):
-    """DCT con L adaptativa por paquete (SURE): DCT directa de L_max coef. + IDCT desde L <= L_max (peor caso
-    L = L_max) + |c_m|^2 y acumulado de L_max coef. complejos. Requiere sigma^2 estimada (noise_var_diff2)."""
-    N = TONES[bw]
-    m = iq * (L_max * N + N * L_max) + 2 * L_max
-    a = iq * (L_max * (N - 1) + N * (L_max - 1)) + 3 * L_max
-    return Cost(f"DCT L adaptativa SURE (L_max={L_max})", bw, N, 0, 0, L_max * N, "peor caso L = L_max; + sigma^2",
-                rmults_x=m, radds_x=a)
-
-
-def dct_blocks_sure(bw, B=8, n_cand=3, **kw):
-    """DCT por bloques con L comun adaptativa (SURE): + |c|^2 de n_cand coef. por bloque (2 mult., 3 sumas)."""
-    c = dct_blocks(bw, B=B, **kw)
-    nb = n_dct_blocks(c.n_tones, B)
-    return Cost(f"DCT bloques B={B} L adaptativa SURE", bw, c.n_tones, 0, 0, c.mem_words, c.note + "; + sigma^2",
-                rmults_x=c.rmults_x + 2 * n_cand * nb, radds_x=c.radds_x + 3 * n_cand * nb)
-
-
 def noise_var_diff2(bw):
     """Estimacion de sigma^2 por segundas diferencias (un LTF): ~N ternas; 2 sumas complejas por terna
     (el x2 es desplazamiento), |d|^2 = 2 mult. + 1 suma reales, acumulado N sumas; /6 precalculado (1 mult.)."""

@@ -45,7 +45,3 @@ def test_dct_partial_L():
 def test_dct_blocks_n_blocks_cost():
     assert C.dct_blocks(20, n_blocks=62).rmults == 62 * 17 * 2
 
-
-def test_sure_costs():
-    assert C.dct_sure(20, L_max=16).rmults == 2 * (16 * 242 * 2) + 32
-    assert C.dct_blocks_sure(20).rmults == C.dct_blocks(20).rmults + 2 * 3 * C.n_dct_blocks(242)

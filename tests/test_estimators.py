@@ -157,16 +157,14 @@ def test_robust_design_margin():
 
 @pytest.mark.parametrize("snr,L", [(10.0, 8), (30.0, 16), (40.0, 31)])
 def test_dct_analytic_nmse_matches_simulation(snr, L):
-    """La formula cerrada (con R verdadera) predice el NMSE simulado de la DCT."""
+    """La expresion analitica del NMSE (con R verdadera) predice el NMSE simulado de la DCT."""
     H, Hls, s2 = _ls_draws(3000, snr, 300 + L)
-    e = E.dct_coeff_energy(K_, DF, "ideal")
-    d, p = E.design_pdp("ideal"); trR = np.real(np.trace(E.freq_cov(K_, K_, DF, d, p)))
-    th = (trR - e[:L].sum() + s2 * L) / trR
+    d, p = E.design_pdp("ideal")
+    P = E.linear_estimator_matrix(lambda h: E.dct_full(h, L), 242)
+    th = E.linear_estimator_nmse(P, E.freq_cov(K_, K_, DF, d, p), s2)
     sim = E.nmse(np.array([E.dct_full(h, L) for h in Hls]), H)
     assert abs(10 * np.log10(sim / th)) < 0.25, (sim, th)
-    # la forma general da lo mismo (P es una proyeccion)
-    P = E.linear_estimator_matrix(lambda h: E.dct_full(h, L), 242)
-    assert abs(E.linear_estimator_nmse(P, E.freq_cov(K_, K_, DF, d, p), s2) - th) < 1e-9
+    np.testing.assert_allclose(P @ P, P, atol=1e-10)          # la DCT truncada es una proyeccion
 
 
 @pytest.mark.parametrize("snr,L", [(15.0, 1), (35.0, 2)])
@@ -177,27 +175,6 @@ def test_dct_blocks_analytic_nmse_matches_simulation(snr, L):
     th = E.linear_estimator_nmse(P, E.freq_cov(K_, K_, DF, d, p), s2)
     sim = E.nmse(Hls @ P.T, H)
     assert abs(10 * np.log10(sim / th)) < 0.25, (sim, th)
-
-
-def test_dct_best_L_rule():
-    e = np.array([10.0, 1.0, 0.1, 0.01])
-    assert E.dct_best_L(e, 0.5) == 2 and E.dct_best_L(e, 0.05) == 3 and E.dct_best_L(e, 100) == 1
-
-
-@pytest.mark.parametrize("snr", [0.0, 20.0, 40.0])
-def test_dct_sure_close_to_oracle(snr):
-    """SURE por paquete (sin modelo de canal) a <= 1.2 dB de la mejor L fija para esa SNR (oraculo)."""
-    H, Hls, s2 = _ls_draws(1500, snr, 500 + int(snr))
-    sure = E.nmse(np.array([E.dct_full(h, E.dct_sure_L(h, E.noise_var_diff2(h, K_), 32)) for h in Hls]), H)
-    best = min(E.nmse(np.array([E.dct_full(h, L) for h in Hls]), H) for L in (3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32))
-    assert 10 * np.log10(sure / best) < 1.2
-
-
-def test_dct_blocks_sure_choice():
-    for snr, L in ((5.0, 1), (40.0, 2)):
-        H, Hls, s2 = _ls_draws(200, snr, 600 + int(snr))
-        Ls = [E.dct_blocks_sure_L(h, E.noise_var_diff2(h, K_), 8, (1, 2, 3)) for h in Hls]
-        assert np.mean(np.array(Ls) == L) > 0.9, (snr, np.bincount(Ls))
 
 
 @pytest.mark.parametrize("model,snr", [("D", 40.0), ("E", 40.0), ("E", 20.0)])

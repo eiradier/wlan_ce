@@ -1,7 +1,6 @@
 """Nivel 2, 20 MHz: resumen entre modelos TGax B/D/E (NLOS), EHT-LTF 4x.
-Lee outputs/level2_20mhz_estimators_{M}.csv (cadena completa, sigma^2 estimada) y
-outputs/level2_20mhz_dct_adaptive_{M}.csv (variantes SURE con L_max 32/64, evaluacion en frecuencia, equivalente).
-Ejecutar antes run_level2_estimators.py y run_level2_dct_adaptive.py con MODEL=B, D y E.
+Lee outputs/level2_20mhz_estimators_{M}.csv (cadena completa, sigma^2 estimada).
+Ejecutar antes run_level2_estimators.py con MODEL=B, D y E.
 Salidas: outputs/level2_20mhz_summary.{csv,png}
 Frontera de Pareto solo con estimadores realizables; el LMMSE ideal (canal y sigma^2 verdaderos) es la cota.
 """
@@ -21,13 +20,6 @@ def load(m):
             if r["rmults"] == "":
                 continue
             pts[r["estimador"]] = (float(r["rmults"]), {s: float(r[f"NMSE_{s}dB"]) for s in SNRS})
-    with open(os.path.join(OUT, f"level2_20mhz_dct_adaptive_{m}.csv")) as fh:
-        for r in csv.DictReader(fh):
-            for lm in (32, 64):
-                if r["estimador"] == "DCT" and r["regla"] == f"SURE por paquete (L_max={lm})" \
-                        and float(r["snr_db"]) in SNRS:
-                    name = f"DCT SURE L_max={lm}"
-                    pts.setdefault(name, (float(r["rmults_max"]), {}))[1][int(float(r["snr_db"]))] = float(r["nmse_db"])
     return pts
 
 

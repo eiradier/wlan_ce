@@ -8,7 +8,7 @@ Convenciones (declaradas):
     entre paquetes (la media lineal la dominan los desvanecimientos profundos de paquete completo, porque
     TGax B es casi plano a 20 MHz). Se da la referencia con CSI perfecta.
   - LMMSE robusto y Wiener: sigma^2 ESTIMADA por paquete (segundas diferencias, un LTF) y coeficientes de una
-    tabla precomputada cada 5 dB (0..40). Diseno robusto: PDP uniforme en [-50 ns, 0.8 us].
+    tabla precomputada cada 5 dB (0..60). Diseno robusto: PDP uniforme en [-50 ns, 0.8 us].
   - LMMSE ideal: PDP y sigma^2 verdaderos (cota).
 """
 import csv, os, sys, time, warnings
@@ -17,10 +17,10 @@ warnings.filterwarnings("ignore", message="EHT-LTF .*secuencia de sustitucion")
 import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import cost as C
 from wlanbe import (EhtConfig, TGaxChannel, build_packet, receive_packet, add_awgn, ltf_noise_var,
                     qam_mod, evm_db)
 from wlanbe import estimators as E
+from wlanbe.benchmark import EstimatorSet
 
 MODEL = os.environ.get("MODEL", "B")   # TGax B, D o E
 
@@ -31,32 +31,7 @@ cfg = EhtConfig(ltf_type=4, gi_us=0.8)
 k = cfg.ltf_tones                    # = tonos ocupados en 4x
 DF, NT = cfg.df, k.size
 pos_data = np.searchsorted(k, cfg.plan["data"])
-L_DCT = E.dct_default_L(NT, DF)      # 31
-
-
-S2_0 = ltf_noise_var(cfg, 0.0)
-GRID = np.arange(0, 41, 5)
-TAB_LMMSE = E.CoeffTable(lambda v: E.lmmse_matrix(k, DF, v, "robust"), GRID, S2_0)
-TAB_WIENER = E.CoeffTable(lambda v: E.wiener_fir_coeffs(9, DF, v, "robust"), GRID, S2_0)
-
-
-def estimators(s2):
-    """Cada estimador: f(h_ls, s2_hat) -> h_hat. s2 (verdadera) solo la usa el LMMSE ideal."""
-    W = E.lmmse_matrix(k, DF, s2, "ideal", model=MODEL)
-    return {
-        "LS": (lambda h, v: h, C.ls_pm1(20)),
-        "LMMSE ideal": (lambda h, v: W @ h, C.lmmse_full(20)),
-        "LMMSE robusto": (lambda h, v: TAB_LMMSE.select(v) @ h, C.lmmse_full(20)),
-        "Wiener FIR K=9": (lambda h, v: E.wiener_fir(h, TAB_WIENER.select(v)), C.wiener_fir(20, K=9)),
-        "DFT L=16 (pre=4)": (lambda h, v: E.dft_truncation(h, k, 256, 16, 4), C.dft_trunc(20, L=16)),
-        "DFT L=32 (pre=4)": (lambda h, v: E.dft_truncation(h, k, 256, 32, 4), C.dft_trunc(20, L=32)),
-        "DCT L=16": (lambda h, v: E.dct_full(h, 16), C.dct_full(20, L=16)),
-        f"DCT L={L_DCT}": (lambda h, v: E.dct_full(h, L_DCT), C.dct_full(20, L=L_DCT)),
-        "DCT bloques B=8 L=2": (lambda h, v: E.dct_blocks(h, 8, 2), C.dct_blocks(20)),
-        "DCT SURE L_max=16": (lambda h, v: E.dct_full(h, E.dct_sure_L(h, v, 16)), C.dct_sure(20, L_max=16)),
-        "DCT bloques SURE": (lambda h, v: E.dct_blocks(h, 8, E.dct_blocks_sure_L(h, v, 8, (1, 2, 3))),
-                             C.dct_blocks_sure(20)),
-    }
+estimators = EstimatorSet(cfg, MODEL)   # conjunto congelado (src/wlanbe/benchmark.py)
 
 
 def main():

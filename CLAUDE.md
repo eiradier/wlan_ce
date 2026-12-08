@@ -25,7 +25,8 @@ Objetivo: artículo "survey + benchmark" para IEEE OJ-COMS. NO hacer nivel 3 (s�
 ## Siguiente paso
 Nivel 2: hecho OFDM + TGax B a 20 MHz, validado (ver docs/LEVEL2.md; pendientes: secuencia EHT-LTF real, pilotos, contraste con MATLAB).
 Estimadores clásicos a 20 MHz hechos y validados contra la teoría (docs/LEVEL2.md, `src/run_level2_estimators.py`).
-Barridos y σ² estimada hechos (`src/run_level2_sweeps.py`). L adaptativa de la DCT por SURE hecha (`src/run_level2_dct_adaptive.py`).
+Barridos y σ² estimada hechos (`src/run_level2_sweeps.py`). SURE descartado (decisión del usuario: ya hay métodos suficientes).
 TGax D/E a 20 MHz hechos (tablas contrastadas con 3 implementaciones abiertas; documento IEEE no accesible desde la sesión: verificar). Resumen: `src/run_level2_summary.py`.
-Siguiente: LTF 2x; 80/320 MHz solo después.
+Conjunto de estimadores congelado en `src/wlanbe/benchmark.py`. Métrica de enlace (en lugar del PER, sin LDPC): pérdida de SNR frente a CSI perfecta para el EVM objetivo de MCS 7/9/11/13 (`src/run_level2_snr_loss.py`).
+20 MHz congelado. Siguiente: 80 y 320 MHz con el conjunto congelado; reproducir Wiener vs LS de Ghost-LSNet a 80 MHz; tabla de contraste con cifras DL publicadas. Aplazado: LTF 2x, secuencia EHT-LTF real, contraste con MATLAB.
 Trabajar directamente sobre `main` (sin ramas).
