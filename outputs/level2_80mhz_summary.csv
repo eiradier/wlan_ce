@@ -1,0 +1,49 @@
+modelo,snr_db,estimador,rmults,nmse_db,frontera
+B,20,LS,0,-19.9,True
+B,20,LMMSE robusto,3968064,-31.29,False
+B,20,Wiener FIR K=9,35856,-26.18,True
+B,20,DFT L=64 (pre=16),41216,-24.1,False
+B,20,DFT L=128 (pre=16),41472,-23.73,False
+B,20,DCT L=63,250992,-31.76,True
+B,20,DCT L=125,498000,-28.88,False
+B,20,DCT bloques B=8 L=2,4284,-25.95,True
+D,20,LS,0,-19.99,True
+D,20,LMMSE robusto,3968064,-31.47,True
+D,20,Wiener FIR K=9,35856,-26.63,True
+D,20,DFT L=64 (pre=16),41216,-24.29,False
+D,20,DFT L=128 (pre=16),41472,-23.95,False
+D,20,DCT L=63,250992,-31.08,True
+D,20,DCT L=125,498000,-28.9,False
+D,20,DCT bloques B=8 L=2,4284,-25.88,True
+E,20,LS,0,-19.97,True
+E,20,LMMSE robusto,3968064,-31.43,True
+E,20,Wiener FIR K=9,35856,-26.83,True
+E,20,DFT L=64 (pre=16),41216,-22.61,False
+E,20,DFT L=128 (pre=16),41472,-23.98,False
+E,20,DCT L=63,250992,-17.95,False
+E,20,DCT L=125,498000,-28.47,True
+E,20,DCT bloques B=8 L=2,4284,-24.97,True
+B,30,LS,0,-29.98,True
+B,30,LMMSE robusto,3968064,-41.32,True
+B,30,Wiener FIR K=9,35856,-35.74,False
+B,30,DFT L=64 (pre=16),41216,-24.48,False
+B,30,DFT L=128 (pre=16),41472,-24.74,False
+B,30,DCT L=63,250992,-41.18,True
+B,30,DCT L=125,498000,-38.86,False
+B,30,DCT bloques B=8 L=2,4284,-35.9,True
+D,30,LS,0,-30.02,True
+D,30,LMMSE robusto,3968064,-41.38,True
+D,30,Wiener FIR K=9,35856,-35.75,True
+D,30,DFT L=64 (pre=16),41216,-24.83,False
+D,30,DFT L=128 (pre=16),41472,-25.19,False
+D,30,DCT L=63,250992,-36.76,True
+D,30,DCT L=125,498000,-38.07,True
+D,30,DCT bloques B=8 L=2,4284,-34.64,True
+E,30,LS,0,-30.14,True
+E,30,LMMSE robusto,3968064,-41.5,True
+E,30,Wiener FIR K=9,35856,-35.5,True
+E,30,DFT L=64 (pre=16),41216,-23.26,False
+E,30,DFT L=128 (pre=16),41472,-25.64,False
+E,30,DCT L=63,250992,-18.4,False
+E,30,DCT L=125,498000,-35.75,True
+E,30,DCT bloques B=8 L=2,4284,-30.28,True
