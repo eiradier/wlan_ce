@@ -139,3 +139,34 @@ Conclusiones:
 - **El Wiener FIR K=9 entra en la frontera en D y E** y apenas depende del modelo (−34,8 a −35,5 dB).
 - **La truncación DFT no sirve en ningún modelo** (suelo de ≈ −20 dB).
 - Barridos en D/E (`run_level2_sweeps.py`): la frontera de σ² conocida a 30 dB es D: bloques → Wiener K=13/17 → DCT L=24/31 → LMMSE robusto; E: bloques L=3–4 → Wiener K=3…13 → LMMSE robusto. Estimar σ² cuesta como mucho 0,16 dB (D) y 0,10 dB (E) con una tabla cada 5 dB.
+
+## Pérdida de SNR por MCS (`python src/run_level2_snr_loss.py`, ≈20 min → `outputs/level2_20mhz_snr_loss{,_evm}.csv`, `.png`)
+Métrica de enlace del benchmark en lugar del PER (no hay LDPC): **SNR adicional que necesita cada estimador, frente a CSI perfecta, para alcanzar el EVM objetivo de cada MCS**. Conjunto de estimadores: `src/wlanbe/benchmark.py` (el mismo que en `run_level2_estimators.py`).
+
+Supuestos (declarados):
+- EVM objetivo = límite de EVM del transmisor en 802.11ax/be: MCS7 (64-QAM 5/6) −27 dB, MCS9 (256-QAM 5/6) −32 dB, MCS11 (1024-QAM 5/6) −35 dB, MCS13 (4096-QAM 5/6) −38 dB (**verificar** contra la norma). Se usa como EVM necesario en recepción. Es una aproximación: con LDPC el umbral real de PER sería distinto, pero la pérdida relativa entre estimadores es lo que se compara.
+- EVM ZF esperado por paquete, en forma cerrada: EVM² = media_k |H/Ĥ − 1|² + σ²/|Ĥ|², sobre los 234 tonos de datos. Es la media exacta sobre símbolos de potencia unidad y ruido (`tests/test_benchmark.py` la contrasta con 1024-QAM simulada, ±0,05 dB). Media de los dB entre paquetes.
+- H_LS = H + ruido en frecuencia, con σ² del LTF estimada por segundas diferencias (equivalente exacto de la cadena temporal: sin ISI, escala de ruido validada). Se usan números aleatorios comunes: los mismos 500 canales y vectores de ruido en cada SNR (0–60 dB, paso 1 dB).
+- SNR necesaria: primer cruce del objetivo, con interpolación lineal. "n.a." = el suelo de EVM del estimador (a 60 dB) está por encima del objetivo.
+
+SNR necesaria con CSI perfecta (dB): B 31,5 / 36,5 / 39,5 / 42,5; D 33,4 / 38,4 / 41,4 / 44,4; E 34,4 / 39,4 / 42,4 / 45,4 (MCS 7 / 9 / 11 / 13). Es el objetivo más 4,5–7,4 dB, por los tonos desvanecidos dentro del paquete.
+
+Pérdida de SNR (dB) frente a CSI perfecta:
+
+| estimador | mult. reales | B: MCS7 / 9 / 11 / 13 | D: MCS7 / 9 / 11 / 13 | E: MCS7 / 9 / 11 / 13 |
+|---|---|---|---|---|
+| LS | 0 | 3,1 / 3,1 / 3,0 / 3,0 | 3,0 / 3,0 / 3,0 / 3,0 | 3,1 / 3,1 / 3,1 / 3,0 |
+| DCT bloques B=8 L=2 | 1 088 | 1,0 / 1,1 / 1,1 / 1,3 | 1,6 / 3,5 / 9,4 / n.a. | n.a. (suelo −25,7 dB) |
+| DFT L=16 / 32 (pre=4) | 8 256 / 8 320 | n.a. (suelo ≈ −16 dB) | n.a. | n.a. |
+| Wiener FIR K=9 (σ̂²) | 8 712 | 1,2 / 1,2 / 1,2 / 1,2 | 1,2 / 1,4 / 1,7 / 2,2 | 1,5 / 2,2 / 3,1 / 4,9 |
+| DCT L=16 | 15 488 | 0,5 / 0,9 / 1,5 / 2,9 | 5,9 / n.a. / n.a. / n.a. | n.a. (suelo −11 dB) |
+| DCT L=31 | 30 008 | 0,6 / 0,7 / 0,8 / 1,0 | 1,1 / 2,3 / 4,4 / n.a. | 4,2 / n.a. / n.a. / n.a. |
+| LMMSE robusto (σ̂²) | 234 256 | 0,4 / 0,4 / 0,4 / 0,4 | 0,4 / 0,4 / 0,4 / 0,4 | 0,4 / 0,4 / 0,4 / 0,4 |
+| LMMSE ideal (cota) | 234 256 | 0,1 | 0,2 | 0,3 |
+
+Conclusiones:
+- **LS pierde 3 dB en todos los casos** (un LTF con la misma SNR que los datos duplica el ruido efectivo). Es la referencia que cualquier estimador tiene que mejorar.
+- **El EVM es más exigente que el NMSE con los estimadores que tienen suelo.** El error relativo |H/Ĥ − 1|² pesa mucho en los tonos desvanecidos. La DCT por bloques tiene un NMSE de −30,6 dB en E a 30 dB, pero un suelo de EVM de −25,7 dB, así que no llega ni a MCS7. Con el NMSE solo, su posición en la frontera de Pareto en E era engañosa.
+- **Solo el LMMSE robusto se mantiene a ≤ 0,4 dB en todos los modelos y MCS.** Es el único estimador "seguro" sin conocer el canal, a 234k mult.
+- **Entre los de bajo coste, el Wiener FIR K=9 es el más robusto** (≤ 1,2 dB en B; ≤ 4,9 dB en E a MCS13; siempre llega). La DCT por bloques es la mejor en B (≈1 dB por 1,1k mult.), pero se rompe en D a MCS altos y en E.
+- **La pérdida crece con la MCS en los estimadores con suelo**: el orden de los estimadores depende de la MCS objetivo, además del canal.
