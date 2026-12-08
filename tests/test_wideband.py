@@ -118,7 +118,8 @@ def test_lmmse_eig_equals_matrix():
 
 @pytest.mark.parametrize("bw,names", [
     (80, ["DFT L=64 (pre=16)", "DFT L=128 (pre=16)", "DCT L=63", "DCT L=125"]),
-    (320, ["DFT L=256 (pre=64)", "DFT L=512 (pre=64)", "DCT L=249", "DCT L=498"]),
+    (320, ["DFT L=256 (pre=64)", "DFT L=512 (pre=64)", "DCT L=63 x4 seg.", "DCT L=125 x4 seg.",
+           "Wiener FIR K=9 x4 seg.", "DCT bloques B=8 L=2 x4 seg."]),
 ])
 def test_estimator_set_scaling(bw, names):
     es = EstimatorSet(EhtConfig(bw_mhz=bw))
@@ -127,3 +128,10 @@ def test_estimator_set_scaling(bw, names):
     h = np.ones(es.k.size, complex)
     for n, (f, _) in est.items():
         assert f(h, 1e-3).shape == h.shape, n
+
+
+def test_per_segment_cost():
+    import cost as C
+    c80 = C.dct_full(80, L=125)
+    c = C.per_segment(c80, 4, 320)
+    assert c.rmults == 4 * c80.rmults and c.n_tones == 3984 and c.mem_words == c80.mem_words

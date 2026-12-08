@@ -37,6 +37,13 @@ class Cost:
         d["rmults_per_tone"] = self.rmults / self.n_tones
         return d
 
+def per_segment(c: Cost, n_seg: int, bw: int) -> Cost:
+    """Mismo estimador aplicado por separado a n_seg segmentos (p. ej. los 4 RU996 de 320 MHz): operaciones x n_seg,
+    coeficientes compartidos entre segmentos (memoria sin multiplicar)."""
+    return Cost(f"{c.name} x{n_seg} seg.", bw, c.n_tones * n_seg, c.cmults * n_seg, c.cadds * n_seg, c.mem_words,
+                c.note + f"; por segmento ({n_seg})", rmults_x=c.rmults_x * n_seg, radds_x=c.radds_x * n_seg)
+
+
 def ls_pm1(bw, n_ltf=1):
     """LS con EHT-LTF de simbolos +-1: sin multiplicaciones (cambio de signo).
     SISO, 1 flujo: N_EHT-LTF = 1 -> coste nulo. n_ltf > 1 promedia (N(n_ltf-1) sumas; /n_ltf = desplazamiento

@@ -3,6 +3,9 @@
 Un unico sitio para el conjunto de estimadores: lo usan los scripts de 20 MHz y lo usaran los de 80/320 MHz.
 Los parametros fijados en el dominio del retardo (DFT, DCT completa) se escalan con el ancho de banda para
 cubrir el mismo intervalo de tiempo; los fijados en tonos (Wiener K, bloques DCT) no cambian (Delta f fijo).
+A 320 MHz (4 RU996 separados por huecos) Wiener, DCT y DCT por bloques se aplican POR SEGMENTO de 80 MHz
+(996 tonos): tratar los 3984 tonos como contiguos a traves de los huecos sube su suelo 3-13 dB (docs/LEVEL2.md).
+La DFT (sobre la FFT completa, posiciones reales) y el LMMSE (posiciones reales) se aplican a todo el canal.
 Requiere `src/` en sys.path (cost.py), como los scripts y los tests.
 """
 from __future__ import annotations
@@ -41,26 +44,42 @@ class EstimatorSet:
         bw_hz = self.bw * 1e6
         self.l_dft = int(round(GI_COVER_S * bw_hz))         # 16 a 20 MHz
         self.pre = int(round(PRE_S * bw_hz))                # 4 a 20 MHz
-        self.l_dct = E.dct_default_L(self.nt, self.df, GI_COVER_S)   # 31 a 20 MHz (cubre el GI)
+        # segmentos para Wiener/DCT: todo el canal hasta 80 MHz; un RU996 por segmento de 80 MHz a 160/320 MHz
+        self.n_seg = max(1, self.bw // 80)
+        self.segs = np.array_split(np.arange(self.nt), self.n_seg)
+        self.seg_bw = self.bw // self.n_seg
+        self.l_dct = E.dct_default_L(self.segs[0].size, self.df, GI_COVER_S)   # 31 a 20 MHz (cubre el GI)
         self.l_dct_half = (self.l_dct + 1) // 2          # 16 a 20 MHz
+
+    def _seg(self, f):
+        """Aplica f por segmento y concatena (identidad si hay un solo segmento)."""
+        if self.n_seg == 1:
+            return f
+        return lambda h, v: np.concatenate([f(h[s], v) for s in self.segs])
+
+    def _segcost(self, c):
+        return c if self.n_seg == 1 else C.per_segment(c, self.n_seg, self.bw)
 
     def __call__(self, s2_true: float) -> dict:
         k, df, bw, nfft = self.k, self.df, self.bw, self.cfg.nfft
         g_ideal, er, ei = self.eig_ideal.gains(s2_true), self.eig_robust, self.eig_ideal
         Ld, p, Lc, Lh = self.l_dft, self.pre, self.l_dct, self.l_dct_half
+        sb = self.seg_bw                                           # ancho de banda de cada segmento (coste)
+        sfx = "" if self.n_seg == 1 else f" x{self.n_seg} seg."
         return {
             "LS": (lambda h, v: h, C.ls_pm1(bw)),
             "LMMSE ideal": (lambda h, v: ei.apply(h, g_ideal), C.lmmse_full(bw)),
             "LMMSE robusto": (lambda h, v: er.apply(h, self.tab_lmmse.select(v)), C.lmmse_full(bw)),
-            f"Wiener FIR K={WIENER_K}": (lambda h, v: E.wiener_fir(h, self.tab_wiener.select(v)),
-                                         C.wiener_fir(bw, K=WIENER_K)),
+            f"Wiener FIR K={WIENER_K}{sfx}": (self._seg(lambda h, v: E.wiener_fir(h, self.tab_wiener.select(v))),
+                                              self._segcost(C.wiener_fir(sb, K=WIENER_K))),
             f"DFT L={Ld} (pre={p})": (lambda h, v: E.dft_truncation(h, k, nfft, Ld, p), C.dft_trunc(bw, L=Ld)),
             f"DFT L={2 * Ld} (pre={p})": (lambda h, v: E.dft_truncation(h, k, nfft, 2 * Ld, p),
                                           C.dft_trunc(bw, L=2 * Ld)),
-            f"DCT L={Lh}": (lambda h, v: E.dct_full(h, Lh), C.dct_full(bw, L=Lh)),
-            f"DCT L={Lc}": (lambda h, v: E.dct_full(h, Lc), C.dct_full(bw, L=Lc)),
-            f"DCT bloques B={DCT_BLOCK} L={DCT_BLOCK_L}": (lambda h, v: E.dct_blocks(h, DCT_BLOCK, DCT_BLOCK_L),
-                                                           C.dct_blocks(bw, B=DCT_BLOCK)),
+            f"DCT L={Lh}{sfx}": (self._seg(lambda h, v: E.dct_full(h, Lh)), self._segcost(C.dct_full(sb, L=Lh))),
+            f"DCT L={Lc}{sfx}": (self._seg(lambda h, v: E.dct_full(h, Lc)), self._segcost(C.dct_full(sb, L=Lc))),
+            f"DCT bloques B={DCT_BLOCK} L={DCT_BLOCK_L}{sfx}": (
+                self._seg(lambda h, v: E.dct_blocks(h, DCT_BLOCK, DCT_BLOCK_L)),
+                self._segcost(C.dct_blocks(sb, B=DCT_BLOCK))),
         }
 
 
