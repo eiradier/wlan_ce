@@ -1,29 +1,29 @@
-name,bw_mhz,n_tones,cmults,cadds,mem_words,note,rmults,radds,cmults_per_tone
-LS (LTF +-1),20,242,0,242,0,promedio de LTF; solo sumas,0,484,0.0
-LS (LTF general),20,242,242,0,242,N mult. complejas con 1/X precalculado,968,484,1.0
-LMMSE completo (W NxN),20,242,58564,58322,58564,W precomputada para un SNR/covarianza; un W por punto de SNR,234256,233772,242.0
-Wiener FIR K=9 (compartido),20,242,2178,1936,9,bordes sin tratar,8712,8228,9.0
-DFT truncacion L=16,20,242,2064.0,4096.0,16,2 FFT de tamano FFT; ventana L; efecto de borde sin tratar,8256.0,12320.0,8.52892561983471
-DCT clasica (M=N),20,242,58564,58322,58564,valores reales por secuencia real; ver SPEC (supuesto I/Q),234256,233772,242.0
-DCT bloques B=8 (Mod. Lee),20,242,272.0,1280.0,16,32 bloques; SUPUESTO de solape e I/Q x2,1088.0,3104.0,1.1239669421487604
-LS (LTF +-1),80,996,0,996,0,promedio de LTF; solo sumas,0,1992,0.0
-LS (LTF general),80,996,996,0,996,N mult. complejas con 1/X precalculado,3984,1992,1.0
-LMMSE completo (W NxN),80,996,992016,991020,992016,W precomputada para un SNR/covarianza; un W por punto de SNR,3968064,3966072,996.0
-Wiener FIR K=9 (compartido),80,996,8964,7968,9,bordes sin tratar,35856,33864,9.0
-DFT truncacion L=64,80,996,10304.0,20480.0,64,2 FFT de tamano FFT; ventana L; efecto de borde sin tratar,41216.0,61568.0,10.345381526104418
-DCT clasica (M=N),80,996,992016,991020,992016,valores reales por secuencia real; ver SPEC (supuesto I/Q),3968064,3966072,996.0
-DCT bloques B=8 (Mod. Lee),80,996,1071.0,5040.0,16,126 bloques; SUPUESTO de solape e I/Q x2,4284.0,12222.0,1.0753012048192772
-LS (LTF +-1),160,1992,0,1992,0,promedio de LTF; solo sumas,0,3984,0.0
-LS (LTF general),160,1992,1992,0,1992,N mult. complejas con 1/X precalculado,7968,3984,1.0
-LMMSE completo (W NxN),160,1992,3968064,3966072,3968064,W precomputada para un SNR/covarianza; un W por punto de SNR,15872256,15868272,1992.0
-Wiener FIR K=9 (compartido),160,1992,17928,15936,9,bordes sin tratar,71712,67728,9.0
-DFT truncacion L=128,160,1992,22656.0,45056.0,128,2 FFT de tamano FFT; ventana L; efecto de borde sin tratar,90624.0,135424.0,11.373493975903614
-DCT clasica (M=N),160,1992,3968064,3966072,3968064,valores reales por secuencia real; ver SPEC (supuesto I/Q),15872256,15868272,1992.0
-DCT bloques B=8 (Mod. Lee),160,1992,2125.0,10000.0,16,250 bloques; SUPUESTO de solape e I/Q x2,8500.0,24250.0,1.0667670682730923
-LS (LTF +-1),320,3984,0,3984,0,promedio de LTF; solo sumas,0,7968,0.0
-LS (LTF general),320,3984,3984,0,3984,N mult. complejas con 1/X precalculado,15936,7968,1.0
-LMMSE completo (W NxN),320,3984,15872256,15868272,15872256,W precomputada para un SNR/covarianza; un W por punto de SNR,63489024,63481056,3984.0
-Wiener FIR K=9 (compartido),320,3984,35856,31872,9,bordes sin tratar,143424,135456,9.0
-DFT truncacion L=256,320,3984,49408.0,98304.0,256,2 FFT de tamano FFT; ventana L; efecto de borde sin tratar,197632.0,295424.0,12.401606425702811
-DCT clasica (M=N),320,3984,15872256,15868272,15872256,valores reales por secuencia real; ver SPEC (supuesto I/Q),63489024,63481056,3984.0
-DCT bloques B=8 (Mod. Lee),320,3984,4241.5,19960.0,16,499 bloques; SUPUESTO de solape e I/Q x2,16966.0,48403.0,1.0646335341365463
+name,bw_mhz,n_tones,cmults,cadds,mem_words,note,rmults_x,radds_x,rmults,radds,cmults_per_tone,rmults_per_tone
+LS (LTF +-1),20,242,0,0,0,"EHT-LTF, 1 simbolo(s); solo cambios de signo",0,0,0,0,0.0,0.0
+LS (LTF general),20,242,242,0,242,N mult. complejas con 1/X precalculado,0,0,968,484,1.0,4.0
+LMMSE completo (W NxN),20,242,58564,58322,58564,W precomputada para un SNR/covarianza; un W por punto de SNR,0,0,234256,233772,242.0,968.0
+Wiener FIR K=9 (compartido),20,242,2178,1936,9,bordes sin tratar,0,0,8712,8228,9.0,36.0
+DFT truncacion L=16,20,242,2064.0,4096.0,16,2 FFT de tamano FFT; ventana L; efecto de borde sin tratar,0,0,8256.0,12320.0,8.52892561983471,34.11570247933884
+DCT clasica (M=N),20,242,0,0,58564,"2 transf. x 2 (I/Q), coef. reales",234256,233288,234256,233288,0.0,968.0
+DCT bloques B=8 (Mod. Lee),20,242,0,0,16,32 bloques; SUPUESTO de solape e I/Q x2,1088,2560,1088,2560,0.0,4.4958677685950414
+LS (LTF +-1),80,996,0,0,0,"EHT-LTF, 1 simbolo(s); solo cambios de signo",0,0,0,0,0.0,0.0
+LS (LTF general),80,996,996,0,996,N mult. complejas con 1/X precalculado,0,0,3984,1992,1.0,4.0
+LMMSE completo (W NxN),80,996,992016,991020,992016,W precomputada para un SNR/covarianza; un W por punto de SNR,0,0,3968064,3966072,996.0,3984.0
+Wiener FIR K=9 (compartido),80,996,8964,7968,9,bordes sin tratar,0,0,35856,33864,9.0,36.0
+DFT truncacion L=64,80,996,10304.0,20480.0,64,2 FFT de tamano FFT; ventana L; efecto de borde sin tratar,0,0,41216.0,61568.0,10.345381526104418,41.381526104417674
+DCT clasica (M=N),80,996,0,0,992016,"2 transf. x 2 (I/Q), coef. reales",3968064,3964080,3968064,3964080,0.0,3984.0
+DCT bloques B=8 (Mod. Lee),80,996,0,0,16,126 bloques; SUPUESTO de solape e I/Q x2,4284,10080,4284,10080,0.0,4.301204819277109
+LS (LTF +-1),160,1992,0,0,0,"EHT-LTF, 1 simbolo(s); solo cambios de signo",0,0,0,0,0.0,0.0
+LS (LTF general),160,1992,1992,0,1992,N mult. complejas con 1/X precalculado,0,0,7968,3984,1.0,4.0
+LMMSE completo (W NxN),160,1992,3968064,3966072,3968064,W precomputada para un SNR/covarianza; un W por punto de SNR,0,0,15872256,15868272,1992.0,7968.0
+Wiener FIR K=9 (compartido),160,1992,17928,15936,9,bordes sin tratar,0,0,71712,67728,9.0,36.0
+DFT truncacion L=128,160,1992,22656.0,45056.0,128,2 FFT de tamano FFT; ventana L; efecto de borde sin tratar,0,0,90624.0,135424.0,11.373493975903614,45.493975903614455
+DCT clasica (M=N),160,1992,0,0,3968064,"2 transf. x 2 (I/Q), coef. reales",15872256,15864288,15872256,15864288,0.0,7968.0
+DCT bloques B=8 (Mod. Lee),160,1992,0,0,16,250 bloques; SUPUESTO de solape e I/Q x2,8500,20000,8500,20000,0.0,4.267068273092369
+LS (LTF +-1),320,3984,0,0,0,"EHT-LTF, 1 simbolo(s); solo cambios de signo",0,0,0,0,0.0,0.0
+LS (LTF general),320,3984,3984,0,3984,N mult. complejas con 1/X precalculado,0,0,15936,7968,1.0,4.0
+LMMSE completo (W NxN),320,3984,15872256,15868272,15872256,W precomputada para un SNR/covarianza; un W por punto de SNR,0,0,63489024,63481056,3984.0,15936.0
+Wiener FIR K=9 (compartido),320,3984,35856,31872,9,bordes sin tratar,0,0,143424,135456,9.0,36.0
+DFT truncacion L=256,320,3984,49408.0,98304.0,256,2 FFT de tamano FFT; ventana L; efecto de borde sin tratar,0,0,197632.0,295424.0,12.401606425702811,49.606425702811244
+DCT clasica (M=N),320,3984,0,0,15872256,"2 transf. x 2 (I/Q), coef. reales",63489024,63473088,63489024,63473088,0.0,15936.0
+DCT bloques B=8 (Mod. Lee),320,3984,0,0,16,499 bloques; SUPUESTO de solape e I/Q x2,16966,39920,16966,39920,0.0,4.258534136546185

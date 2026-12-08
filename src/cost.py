@@ -2,7 +2,10 @@
 
 Convenciones (declaradas, ver SPEC.md):
   - 1 mult. compleja = 4 mult. reales + 2 sumas reales; 1 suma compleja = 2 sumas reales.
-  - Coste POR ENLACE SISO y POR ESTIMACION (un simbolo LTF promediado), para N tonos activos.
+  - Operaciones con coeficientes REALES (DCT) se cuentan directamente en reales (campos rmults_x,
+    radds_x): real x complejo = 2 mult. reales. No se convierten a "complejas" (eso inflaba las sumas).
+  - Coste POR ENLACE SISO y POR ESTIMACION, para N tonos activos. La estimacion usa el EHT-LTF
+    (el L-LTF solo cubre 52 tonos); SISO con 1 flujo -> 1 simbolo EHT-LTF, sin promedio.
   - Los filtros (LMMSE, Wiener) se suponen PRECOMPUTADOS: no se cuenta su diseno (se informa aparte).
   - Memoria en palabras complejas (coeficientes almacenados), sin buffers de datos.
 """
@@ -18,23 +21,29 @@ class Cost:
     name: str
     bw_mhz: int
     n_tones: int
-    cmults: float      # multiplicaciones complejas
+    cmults: float      # multiplicaciones complejas (complejo x complejo)
     cadds: float       # sumas complejas
-    mem_words: float   # coeficientes complejos almacenados
+    mem_words: float   # coeficientes almacenados (complejos; reales en la DCT, ver nota)
     note: str = ""
+    rmults_x: float = 0  # mult. reales adicionales (coeficientes reales), fuera de cmults
+    radds_x: float = 0   # sumas reales adicionales, fuera de cadds
     @property
-    def rmults(self): return 4 * self.cmults
+    def rmults(self): return 4 * self.cmults + self.rmults_x
     @property
-    def radds(self): return 2 * self.cmults + 2 * self.cadds
+    def radds(self): return 2 * self.cmults + 2 * self.cadds + self.radds_x
     def row(self):
         d = asdict(self); d["rmults"] = self.rmults; d["radds"] = self.radds
         d["cmults_per_tone"] = self.cmults / self.n_tones
+        d["rmults_per_tone"] = self.rmults / self.n_tones
         return d
 
-def ls_pm1(bw, n_ltf=2):
-    """LS con LTF de simbolos +-1/0: sin multiplicaciones (cambio de signo); promedio de n_ltf simbolos."""
+def ls_pm1(bw, n_ltf=1):
+    """LS con EHT-LTF de simbolos +-1: sin multiplicaciones (cambio de signo).
+    SISO, 1 flujo: N_EHT-LTF = 1 -> coste nulo. n_ltf > 1 promedia (N(n_ltf-1) sumas; /n_ltf = desplazamiento
+    si n_ltf es potencia de 2). El valor 2 anterior correspondia al L-LTF, que solo cubre 52 tonos."""
     N = TONES[bw]
-    return Cost("LS (LTF +-1)", bw, N, 0, N * (n_ltf - 1), 0, "promedio de LTF; solo sumas")
+    return Cost("LS (LTF +-1)", bw, N, 0, N * (n_ltf - 1), 0,
+                f"EHT-LTF, {n_ltf} simbolo(s); solo cambios de signo" + ("" if n_ltf == 1 else " y sumas"))
 
 def ls_general(bw):
     """LS con division/multiplicacion por LTF conocida (p. ej. LTF no BPSK, 802.11az Secure-LTF)."""
@@ -62,19 +71,34 @@ def dft_trunc(bw, L=None):
     ca = 2 * F * log2(F)
     return Cost(f"DFT truncacion L={L}", bw, N, cm, ca, L, "2 FFT de tamano FFT; ventana L; efecto de borde sin tratar")
 
-def dct_full(bw):
-    """DCT clasica de tamano M=N: N^2 mult y N(N-1) sumas (reproduce Diallo 2013: 3136/3080 para M=56)."""
-    N = TONES[bw]
-    return Cost("DCT clasica (M=N)", bw, N, N * N, N * (N - 1), N * N,
-                "valores reales por secuencia real; ver SPEC (supuesto I/Q)")
+def dct_transform_real(M):
+    """Una DCT (o IDCT) directa de M puntos sobre una secuencia REAL: M^2 mult. reales, M(M-1) sumas reales.
+    Reproduce Diallo 2013 para M=56: 3136 / 3080."""
+    return M * M, M * (M - 1)
 
-def dct_blocks(bw, B=8, mult_per_block=17, add_per_block=40, iq=2):
+
+def dct_full(bw, transforms=2, iq=2, N=None):
+    """Estimador DCT clasico de tamano M=N: DCT + (truncacion) + IDCT directas.
+    Misma convencion que dct_blocks: cifras por secuencia real (dct_transform_real), x2 por I/Q.
+    SUPUESTO: IDCT completa (N^2) aunque se anulen coeficientes (cota superior; con L coef. seria N*L).
+    VERIFICAR si las 3136/3080 de Diallo son por transformada (aqui) o por DCT+IDCT."""
+    N = N or TONES[bw]
+    m, a = dct_transform_real(N)
+    return Cost("DCT clasica (M=N)", bw, N, 0, 0, N * N, f"{transforms} transf. x {iq} (I/Q), coef. reales",
+                rmults_x=transforms * iq * m, radds_x=transforms * iq * a)
+
+def dct_blocks(bw, B=8, mult_per_block=17, add_per_block=40, iq=2, N=None):
     """DCT por bloques de 8 con 'Modified Lee' (Diallo 2013): 17 mult + 40 sumas por bloque (DCT+IDCT).
     Supuesto: n_bloques = ceil(N/B)+1 (Diallo usa 8 bloques solapados para 56 tonos); cifras para secuencia real, x2 por I/Q."""
-    N = TONES[bw]
-    nb = ceil(N / B) + 1
-    rm, ra = nb * mult_per_block * iq, nb * add_per_block * iq
-    return Cost(f"DCT bloques B={B} (Mod. Lee)", bw, N, rm / 4, ra / 2, 16, f"{nb} bloques; SUPUESTO de solape e I/Q x2")
+    N = N or TONES[bw]
+    nb = n_dct_blocks(N, B)
+    return Cost(f"DCT bloques B={B} (Mod. Lee)", bw, N, 0, 0, 16, f"{nb} bloques; SUPUESTO de solape e I/Q x2",
+                rmults_x=nb * mult_per_block * iq, radds_x=nb * add_per_block * iq)
+
+
+def n_dct_blocks(N, B=8):
+    """SUPUESTO: ceil(N/B)+1 bloques solapados (Diallo: 8 bloques para 56 tonos)."""
+    return ceil(N / B) + 1
 
 CLASSICAL = [ls_pm1, ls_general, lmmse_full, wiener_fir, dft_trunc, dct_full, dct_blocks]
 

@@ -21,8 +21,11 @@ ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("Tonos activos N (242 
 ax.set_ylabel("Multiplicaciones reales por estimacion"); ax.grid(True, which="both", alpha=.3); ax.legend(fontsize=7)
 fig.tight_layout(); fig.savefig(os.path.join(out, "level1_scaling.png"), dpi=150)
 
-# Validacion contra Diallo 2013 (M=56): 3136 mult y 3080 sumas para DCT clasica
-N = 56; assert N*N == 3136 and N*(N-1) == 3080
+# Validacion contra Diallo 2013 (M=56): 3136 mult y 3080 sumas para DCT clasica (una transformada, secuencia real)
+assert C.dct_transform_real(56) == (3136, 3080)
+d56 = C.dct_full(20, transforms=1, iq=1, N=56); assert (d56.rmults, d56.radds) == (3136, 3080)
+assert C.n_dct_blocks(56) == 8   # 8 bloques para 56 tonos (Diallo)
+print("Validacion Diallo M=56: 3136 mult / 3080 sumas OK")
 # Escalado LMMSE 20->320 MHz
 r = C.lmmse_full(320).cmults / C.lmmse_full(20).cmults
 print(f"LMMSE completo: coste 320MHz/20MHz = {r:.0f}x  (N ratio {C.TONES[320]/C.TONES[20]:.2f})")
