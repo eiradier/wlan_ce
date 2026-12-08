@@ -63,6 +63,8 @@ NMSE (dB), cadena completa:
 | DCT L=16 | 15 488 | −11,7 | −21,9 | −31,7 | −40,2 | −44,6 |
 | DCT L=31 | 30 008 | −8,9 | −19,0 | −29,0 | −38,7 | −47,4 |
 | DCT bloques B=8 L=2 | 1 088 | −6,2 | −16,3 | −26,3 | −36,2 | −45,5 |
+| DCT L adaptativa SURE (L_max=16) | 15 520 | −16,1 | −24,6 | −32,6 | −40,1 | −44,6 |
+| DCT bloques B=8 L adaptativa SURE | 1 280 | −9,1 | −19,0 | −27,9 | −36,2 | −45,5 |
 
 Validación (`tests/test_estimators.py`):
 - sin truncar ni filtrar, cada estimador devuelve LS;
@@ -95,4 +97,34 @@ Observaciones:
 - **Truncación DFT: suelo de ≈ −20 dB.** No es un fallo: con los 256 tonos (sin nulos) el suelo sigue en −19 dB. Es la fuga de un canal cuyos retardos no son múltiplos de 1/Fs (rejilla TGax de 10 ns frente a muestras de 50 ns; van de Beek 1995, Edfors 1998), más la de los tonos nulos.
 - EVM: con 1 LTF, LS pierde ≈ 3 dB respecto a la CSI perfecta y el resto 1–3 dB; la DFT satura en ≈ −16 dB.
 
-Pendiente: L de la DCT (y de la DCT por bloques) elegida según la σ² estimada; bordes del Wiener con filtros propios; LTF 2x; TGax D/E (comprobar el sesgo del estimador de σ²); PER (requiere LDPC y el mapeo QAM de la norma).
+## L adaptativa de la DCT (`python src/run_level2_dct_adaptive.py`, ≈30 s → `outputs/level2_20mhz_dct_adaptive.{csv,png}`)
+Los barridos muestran que la L óptima depende de la SNR. El estimador DCT con L coeficientes es una proyección P_L, así que su error medio tiene forma cerrada: MSE(L) = tr(R) − Σ_{m<L} e_m + σ²L, con e_m = d_mᵀ R d_m. Compensa conservar el coeficiente m si e_m > σ² (`dct_coeff_energy`, `dct_best_L`; para la DCT por bloques, la fórmula general `linear_estimator_nmse`). Ambas fórmulas reproducen el NMSE simulado (±0,25 dB, tests).
+
+Reglas comparadas (σ² estimada en todas):
+
+| regla | qué necesita | resultado |
+|---|---|---|
+| tabla SNR→L con estadística robusta | nada del canal | **inútil**: elige L = 32…242 (a alta SNR degenera en LS). El PDP uniforme de 0,8 µs tiene fase lineal larga, que la DCT representa mal (energía repartida en muchos coeficientes). |
+| tabla SNR→L oráculo (PDP verdadero de TGax B) | el canal de prueba | cota: L = 4…32 |
+| **SURE por paquete** (`dct_sure_L`) | solo σ̂² y los coeficientes del propio paquete | a 0,3–1 dB de la tabla oráculo en todo el rango |
+
+SURE: E|c_m|² = e_m + σ², así que e_m se estima sin sesgo con |c_m|² − σ̂² y L = argmax_L Σ_{m<L} (|c_m|² − 2σ̂²). Solo hacen falta los L_max primeros coeficientes (DCT directa parcial). Para la DCT por bloques (`dct_blocks_sure_L`) se elige una L común sumando sobre los bloques los coeficientes que ya se calculan.
+
+NMSE (dB), evaluación en frecuencia, 2000 realizaciones:
+
+| regla | mult. reales (peor caso) | 0 dB | 10 dB | 20 dB | 30 dB | 40 dB |
+|---|---|---|---|---|---|---|
+| DCT L fija 16 | 15 488 | −11,7 | −21,7 | −31,5 | −40,1 | −44,4 |
+| DCT tabla oráculo | 30 976 | −17,0 | −25,1 | −32,8 | −40,2 | −47,2 |
+| DCT SURE L_max=16 | 15 520 | −16,0 | −24,4 | −32,4 | −40,0 | −44,4 |
+| DCT SURE L_max=32 | 31 040 | −16,0 | −24,4 | −32,3 | −39,9 | −47,2 |
+| DCT bloques L fija 2 | 1 088 | −6,2 | −16,2 | −26,2 | −36,1 | −45,2 |
+| DCT bloques L fija 1 | 1 088 | −9,1 | −18,9 | −27,7 | −32,5 | −33,4 |
+| DCT bloques SURE | 1 280 | −9,1 | −18,9 | −27,7 | −36,1 | −45,2 |
+
+Conclusiones:
+- Con L_max=16, SURE **domina a la L fija 16 con el mismo coste**: +4,3 dB a 0 dB, +2,7 dB a 10 dB, +0,9 dB a 20 dB, y empate a 30–40 dB (limitada por L_max). Con L_max=32 se iguala a la tabla oráculo.
+- En la DCT por bloques, SURE **reproduce exactamente la tabla oráculo** por 192 mult. extra: elige L=1 a baja SNR y L=2 a alta. Domina a ambas L fijas.
+- Elegir L con una estadística robusta "sin modelo" no funciona para la DCT. La elección tiene que salir de los datos (SURE) o de una calibración con modelos de canal (pendiente con D/E: calibrar con uno y evaluar con otro).
+
+Pendiente: bordes del Wiener con filtros propios; LTF 2x; TGax D/E (comprobar el sesgo del estimador de σ²); PER (requiere LDPC y el mapeo QAM de la norma).

@@ -51,6 +51,9 @@ def estimators(s2):
         "DCT L=16": (lambda h, v: E.dct_full(h, 16), C.dct_full(20, L=16)),
         f"DCT L={L_DCT}": (lambda h, v: E.dct_full(h, L_DCT), C.dct_full(20, L=L_DCT)),
         "DCT bloques B=8 L=2": (lambda h, v: E.dct_blocks(h, 8, 2), C.dct_blocks(20)),
+        "DCT SURE L_max=16": (lambda h, v: E.dct_full(h, E.dct_sure_L(h, v, 16)), C.dct_sure(20, L_max=16)),
+        "DCT bloques SURE": (lambda h, v: E.dct_blocks(h, 8, E.dct_blocks_sure_L(h, v, 8, (1, 2, 3))),
+                             C.dct_blocks_sure(20)),
     }
 
 
@@ -99,7 +102,7 @@ def main():
         print(f"{n:<22}{costs[n].rmults:>13,.0f}" + "".join(f"{v:>7.1f}" for v in nmse[n]))
 
     fig, ax = plt.subplots(1, 3, figsize=(16, 4.8))
-    mk = dict(zip(names, "os^vDdP*X"))
+    mk = dict(zip(names, "os^vDdP*Xph"))
     for n in names:
         ax[0].plot(SNRS, nmse[n], marker=mk[n], ms=4, label=n)
         ax[1].plot(SNRS, evm[n], marker=mk[n], ms=4, label=n)

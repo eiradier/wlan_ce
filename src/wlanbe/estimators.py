@@ -155,6 +155,71 @@ def dct_blocks(H_ls: np.ndarray, B: int = 8, L: int = 2, n_blocks: int | None = 
     return acc / cnt
 
 
+# --------------------------------------------------------------------------- L adaptativa (DCT)
+def linear_estimator_matrix(f, n: int) -> np.ndarray:
+    """Matriz P de un estimador lineal f (h_ls -> h_hat) de n tonos: columnas f(e_i)."""
+    return np.column_stack([f(e) for e in np.eye(n, dtype=complex)])
+
+
+def linear_estimator_nmse(P: np.ndarray, R: np.ndarray, noise_var: float) -> float:
+    """NMSE esperado de h_hat = P h_ls, h_ls = h + z: [tr((P-I)R(P-I)^H) + s2 tr(P P^H)] / tr(R)."""
+    D = P - np.eye(P.shape[0])
+    return float(np.real(np.trace(D @ R @ D.conj().T) + noise_var * np.sum(np.abs(P) ** 2)) / np.real(np.trace(R)))
+
+
+def dct_coeff_energy(tones: np.ndarray, df: float, kind: str = "robust", **kw) -> np.ndarray:
+    """e_m = d_m^T R d_m: energia esperada del coeficiente DCT-II m (R de diseno). Como P_L es una proyeccion,
+    MSE(L) = tr(R) - sum_{m<L} e_m + s2 * L: conviene conservar el coeficiente m si e_m > s2."""
+    d, p = design_pdp(kind, **kw)
+    R = freq_cov(tones, tones, df, d, p)
+    D = dct(np.eye(tones.size), type=2, norm="ortho", axis=0)      # filas = funciones base
+    return np.real(np.einsum("mi,ij,mj->m", D, R, D))
+
+
+def dct_best_L(energy: np.ndarray, noise_var: float, L_max: int | None = None) -> int:
+    """argmin_L tr(R) - cumsum(e)[L-1] + s2 L, con L en 1..L_max."""
+    L_max = L_max or energy.size
+    mse = -np.cumsum(energy[:L_max]) + noise_var * np.arange(1, L_max + 1)
+    return int(np.argmin(mse)) + 1
+
+
+def dct_blocks_best_L(tones: np.ndarray, df: float, noise_var: float, B: int = 8,
+                      candidates=(1, 2, 3, 4), kind: str = "robust", **kw) -> int:
+    """L por bloque que minimiza el NMSE esperado (formula general: no es una proyeccion por el promedio)."""
+    d, p = design_pdp(kind, **kw)
+    R = freq_cov(tones, tones, df, d, p)
+    n = [linear_estimator_nmse(linear_estimator_matrix(lambda h: dct_blocks(h, B, L), tones.size), R, noise_var)
+         for L in candidates]
+    return int(candidates[int(np.argmin(n))])
+
+
+def dct_sure_L(H_ls: np.ndarray, noise_var: float, L_max: int = 64) -> int:
+    """L por paquete a partir de los datos (sin modelo de canal): con c = DCT(H_ls) ortonormal,
+    E|c_m|^2 = e_m + s2, asi que e_m se estima sin sesgo con |c_m|^2 - s2 y
+    MSE(L) ~ cte - sum_{m<L} (|c_m|^2 - 2 s2)  (riesgo insesgado, idea de SURE).
+    Solo necesita los L_max primeros coeficientes (DCT directa parcial)."""
+    c = dct(H_ls, type=2, norm="ortho")[:L_max]
+    return int(np.argmax(np.cumsum(np.abs(c) ** 2 - 2 * noise_var))) + 1
+
+
+def dct_adaptive_sure(H_ls: np.ndarray, noise_var: float, L_max: int = 64) -> tuple[np.ndarray, int]:
+    L = dct_sure_L(H_ls, noise_var, L_max)
+    return dct_full(H_ls, L), L
+
+
+def dct_blocks_sure_L(H_ls: np.ndarray, noise_var: float, B: int = 8, candidates=(1, 2, 3, 4)) -> int:
+    """L comun a todos los bloques, por paquete: misma regla de riesgo insesgado que dct_sure_L, sumando
+    |c_bm|^2 - 2 s2 sobre los bloques (los coeficientes de cada bloque ya se calculan; coste extra ~2 mult.
+    por coeficiente candidato). Aproximacion: ignora el promedio en los solapes."""
+    N = H_ls.size
+    nb = int(np.ceil(N / B)) + 1
+    starts = np.round(np.linspace(0, N - B, nb)).astype(int)
+    c = np.array([dct(H_ls[s:s + B], type=2, norm="ortho") for s in starts])     # (nb, B)
+    gain = np.cumsum(np.sum(np.abs(c) ** 2, axis=0) - 2 * nb * noise_var)
+    cand = np.asarray(candidates)
+    return int(cand[int(np.argmax(gain[cand - 1]))])
+
+
 # --------------------------------------------------------------------------- sigma^2 estimada
 def noise_var_diff2(H_ls: np.ndarray, tones: np.ndarray) -> float:
     """sigma^2 a partir de un solo LTF: d_k = H_ls[k+1] - 2 H_ls[k] + H_ls[k-1] sobre ternas de tonos contiguos

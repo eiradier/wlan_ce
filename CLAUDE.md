@@ -25,5 +25,6 @@ Objetivo: artículo "survey + benchmark" para IEEE OJ-COMS. NO hacer nivel 3 (s�
 ## Siguiente paso
 Nivel 2: hecho OFDM + TGax B a 20 MHz, validado (ver docs/LEVEL2.md; pendientes: secuencia EHT-LTF real, pilotos, contraste con MATLAB).
 Estimadores clásicos a 20 MHz hechos y validados contra la teoría (docs/LEVEL2.md, `src/run_level2_estimators.py`).
-Barridos y σ² estimada hechos (`src/run_level2_sweeps.py`). Siguiente: L de DCT adaptativa con σ̂², LTF 2x, TGax D/E; 80/320 MHz solo después.
+Barridos y σ² estimada hechos (`src/run_level2_sweeps.py`). L adaptativa de la DCT por SURE hecha (`src/run_level2_dct_adaptive.py`).
+Siguiente: LTF 2x, TGax D/E (comprobar sesgo de σ̂² y SURE con más dispersión de retardo); 80/320 MHz solo después.
 Trabajar directamente sobre `main` (sin ramas).
