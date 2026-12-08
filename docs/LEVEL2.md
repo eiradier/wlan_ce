@@ -134,7 +134,7 @@ NMSE (dB) a 30 dB:
 
 Conclusiones:
 - **El orden depende del canal. Ajustar un estimador barato con un solo modelo es peligroso.** La DCT con L=16 es la mejor opción de coste medio en B (−40,2 dB), pero en E cae a −17,5 dB, *peor que LS*. La causa es que L tiene que cubrir la dispersión de retardo: L ≈ 2NΔf·τ, que con τ = GI = 0,8 µs da 31.
-- **El LMMSE robusto es el único insensible al modelo** (−40,6 dB en B, D y E, con σ² estimada), y su distancia a la cota baja de 6,4 dB (B) a 1,3 dB (E). Cuesta 234k mult. y 9·N² palabras de memoria con la tabla por SNR. Con τ_max = 0,4 µs mejora en B y D (−42,6 dB), pero no en E, porque τ_max tiene que cubrir el GI.
+- **El LMMSE robusto es el único insensible al modelo** (−40,6 dB en B, D y E, con σ² estimada), y su distancia a la cota baja de 6,4 dB (B) a 1,3 dB (E). Cuesta 234k mult. y 13·N² palabras de memoria con la tabla por SNR del benchmark (cada 5 dB, 0–60 dB). Con τ_max = 0,4 µs mejora en B y D (−42,6 dB), pero no en E, porque τ_max tiene que cubrir el GI.
 - **La DCT por bloques (≈1,1k mult.) está en la frontera en los tres modelos.**
 - **El Wiener FIR K=9 entra en la frontera en D y E** y apenas depende del modelo (−34,8 a −35,5 dB).
 - **La truncación DFT no sirve en ningún modelo** (suelo de ≈ −20 dB).

@@ -7,10 +7,6 @@ B,20,DFT L=32 (pre=4),8320,-19.71,False
 B,20,DCT L=16,15488,-31.71,True
 B,20,DCT L=31,30008,-28.99,False
 B,20,DCT bloques B=8 L=2,1088,-26.35,True
-B,20,DCT SURE L_max=16,15520,-32.61,True
-B,20,DCT bloques SURE,1280,-27.87,True
-B,20,DCT SURE L_max=32,31040,-32.26,False
-B,20,DCT SURE L_max=64,62080,-32.26,False
 D,20,LS,0,-19.87,True
 D,20,LMMSE robusto,234256,-30.65,True
 D,20,Wiener FIR K=9,8712,-26.09,True
@@ -19,10 +15,6 @@ D,20,DFT L=32 (pre=4),8320,-19.76,False
 D,20,DCT L=16,15488,-29.28,True
 D,20,DCT L=31,30008,-28.59,False
 D,20,DCT bloques B=8 L=2,1088,-25.97,True
-D,20,DCT SURE L_max=16,15520,-29.24,False
-D,20,DCT bloques SURE,1280,-25.97,False
-D,20,DCT SURE L_max=32,31040,-29.68,True
-D,20,DCT SURE L_max=64,62080,-29.66,False
 E,20,LS,0,-19.91,True
 E,20,LMMSE robusto,234256,-30.71,True
 E,20,Wiener FIR K=9,8712,-26.3,True
@@ -31,10 +23,6 @@ E,20,DFT L=32 (pre=4),8320,-19.98,False
 E,20,DCT L=16,15488,-17.24,False
 E,20,DCT L=31,30008,-27.83,True
 E,20,DCT bloques B=8 L=2,1088,-25.15,True
-E,20,DCT SURE L_max=16,15520,-17.24,False
-E,20,DCT bloques SURE,1280,-25.08,False
-E,20,DCT SURE L_max=32,31040,-27.83,False
-E,20,DCT SURE L_max=64,62080,-27.69,False
 B,30,LS,0,-30.03,True
 B,30,LMMSE robusto,234256,-40.51,True
 B,30,Wiener FIR K=9,8712,-35.47,False
@@ -43,10 +31,6 @@ B,30,DFT L=32 (pre=4),8320,-20.12,False
 B,30,DCT L=16,15488,-40.24,True
 B,30,DCT L=31,30008,-38.72,False
 B,30,DCT bloques B=8 L=2,1088,-36.18,True
-B,30,DCT SURE L_max=16,15520,-40.12,False
-B,30,DCT bloques SURE,1280,-36.21,True
-B,30,DCT SURE L_max=32,31040,-39.9,False
-B,30,DCT SURE L_max=64,62080,-39.88,False
 D,30,LS,0,-30.05,True
 D,30,LMMSE robusto,234256,-40.57,True
 D,30,Wiener FIR K=9,8712,-35.42,True
@@ -55,10 +39,6 @@ D,30,DFT L=32 (pre=4),8320,-20.43,False
 D,30,DCT L=16,15488,-32.82,False
 D,30,DCT L=31,30008,-37.18,True
 D,30,DCT bloques B=8 L=2,1088,-34.97,True
-D,30,DCT SURE L_max=16,15520,-32.82,False
-D,30,DCT bloques SURE,1280,-34.94,False
-D,30,DCT SURE L_max=32,31040,-37.05,False
-D,30,DCT SURE L_max=64,62080,-36.96,False
 E,30,LS,0,-29.97,True
 E,30,LMMSE robusto,234256,-40.57,True
 E,30,Wiener FIR K=9,8712,-34.79,True
@@ -67,7 +47,3 @@ E,30,DFT L=32 (pre=4),8320,-20.55,False
 E,30,DCT L=16,15488,-17.51,False
 E,30,DCT L=31,30008,-33.2,False
 E,30,DCT bloques B=8 L=2,1088,-30.62,True
-E,30,DCT SURE L_max=16,15520,-17.51,False
-E,30,DCT bloques SURE,1280,-32.6,True
-E,30,DCT SURE L_max=32,31040,-33.49,False
-E,30,DCT SURE L_max=64,62080,-34.92,True
